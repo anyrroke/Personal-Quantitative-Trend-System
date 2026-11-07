@@ -4,12 +4,17 @@
 
 ## 0. 项目定位与阶段
 
-个人量化平台。按阶段推进，**每个阶段只做该阶段范围内的事**：
+个人量化平台。**最终产品形态是云端 Web 应用**：后台服务在云服务器上持续运行，用户通过手机或桌面 Chrome 经 HTTPS 登录使用（见第 10 节目标架构）。本地 MacBook 只是开发环境，不是运行环境。
+
+按阶段推进，**每个阶段只做该阶段范围内的事**：
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | Phase 2 | Market Data Engine（数据接入层） | 进行中：Step 0 ✅ Step 1 ✅（PostgreSQL / 迁移 / Exchange Calendar） |
-| 后续 | Factor Engine / Risk Engine / Backtesting Engine / Portfolio Optimization / Market Regime Detection / 前端 | 未开始，**禁止提前开发** |
+| 后续 | Factor Engine / Risk Engine / Backtesting Engine / Portfolio Optimization / Market Regime Detection | 未开始，**禁止提前开发** |
+| 后续 | Web 平台：FastAPI 后端 + React/TypeScript 响应式前端 + WebSocket + 认证 | 未开始，**禁止提前开发** |
+| 后续 | 云端部署（容器化、HTTPS、生产配置） | 未开始，**禁止提前开发部署代码** |
+| 后续 | 实盘交易 | 未开始；须满足 10.5 的独立授权与风险确认 |
 
 当前阶段内的步骤（Step 0 ~ 9）每完成一步必须：运行测试 → 全部通过 → 汇报 → 等待确认后再进入下一步。
 
@@ -22,12 +27,15 @@
 5. **所有时间一律 timezone-aware UTC 存储**（PostgreSQL `timestamptz`）。交易所本地时间只在展示层和日历计算中转换。禁止 naive datetime。
 6. **秘钥只从环境变量 / `.env` 读取**，`.env` 不入库；日志、异常、`repr` 中不得输出秘钥（统一用 `pydantic.SecretStr`）。
 7. 每个模块完成后先跑 `uv run pytest`，通过后再继续。
+8. **代码必须能在无界面的 Linux 云服务器上运行**：不得依赖 macOS 专有路径/工具、本机 GUI、浏览器保持打开或交互式输入；路径、主机名、端口全部来自配置（见 10.3）。
+9. **任何下单/改单/撤单等实盘交易操作，必须经过独立授权与风险确认**（见 10.5），不得与行情、分析功能共用权限，不得由自动流程绕过。
 
 ## 2. 技术栈
 
 - Python **3.11**，依赖与虚拟环境由 **uv** 管理（`uv sync`、`uv run ...`）
 - pandas、SQLAlchemy 2.x（ORM + Core）、Alembic（迁移）、psycopg 3
-- PostgreSQL（主存储）；Redis 后续需要时再接入
+- PostgreSQL（主存储）；Redis 后续需要时再接入（实时行情 pub/sub、WebSocket 扇出、缓存）
+- 目标架构（后续阶段）：FastAPI（后端 API + WebSocket）、React + TypeScript（前端）
 - pydantic v2 / pydantic-settings（模型与配置）
 - pandas_market_calendars（交易日历，底层基于 exchange_calendars）
 - typer + rich（CLI）、httpx + tenacity（HTTP 与重试）
@@ -47,7 +55,7 @@ src/pqp/
 │   ├── quality/     # 数据质量检测与评分
 │   └── priority/    # 数据源优先级、交叉验证、选优（consolidation）
 ├── storage/         # SQLAlchemy 模型、仓储（repository）、raw 数据落地
-└── cli/             # 命令行入口
+└── cli/             # 命令行入口（开发/运维工具，不是最终用户界面）
 tests/unit/          # 纯逻辑测试，无网络、无数据库
 tests/integration/   # 真实 API / 真实数据库；缺凭证时 skip 并说明缺什么
 ```
@@ -60,6 +68,18 @@ providers.<vendor> → providers.base → core
 ```
 
 `core` 不依赖任何其它 `pqp` 子包。各 `providers.<vendor>` 之间互不依赖。
+
+后续阶段新增（**现在不创建**），位置预留如下：
+
+```
+src/pqp/services/    # 常驻后台进程入口：行情采集 worker、调度器（无 UI，可独立部署）
+src/pqp/api/         # FastAPI：REST + WebSocket，只依赖业务服务层，不直接调用 Provider
+src/pqp/auth/        # 用户、会话/Token、权限
+web/                 # React + TypeScript 前端（独立构建）
+deploy/              # 容器与部署配置
+```
+
+`cli`、`services`、`api` 都是"入口层"，彼此平级，只调用下层业务模块，**业务逻辑不得写在入口层**，确保同一逻辑可被 CLI、后台 worker、Web API 共用。
 
 ## 4. 架构要求
 
@@ -171,3 +191,65 @@ uv run mypy src
 - ruff 格式化与检查，行宽 100；mypy 严格模式检查 `src/`。
 - 公共接口写类型注解；代码与注释使用英文，文档可用中文。
 - 不写与周边风格不一致的过度注释。
+
+## 10. 目标产品架构：云端 Web 应用（后续阶段实施，当前阶段只需保持兼容）
+
+### 10.1 总体结构
+
+```
+手机 Chrome / 桌面 Chrome
+        │ HTTPS (443) + WSS
+        ▼
+反向代理（TLS 终止、限流）── 唯一对公网开放的入口
+        │ 内网
+        ├─► 前端静态资源（React + TypeScript 构建产物）
+        └─► API 服务（FastAPI：REST + WebSocket）
+                 │ 内网
+                 ├─► PostgreSQL（不暴露公网）
+                 └─► Redis（不暴露公网；实时行情 pub/sub、会话/缓存）
+                          ▲
+后台服务（独立进程，持续运行，不依赖浏览器）
+  ├─ 行情采集 worker（Longbridge 实时订阅、断线重连）
+  ├─ 调度器（历史数据补齐、质量检测、交叉验证）
+  └─ 后续：因子/风险/回测计算 worker
+```
+
+- **前后端分离**：前端只通过 HTTP API / WebSocket 访问后端，不直连数据库或数据源。
+- **采集与展示解耦**：采集 worker 写入 PostgreSQL 并发布实时事件；API 服务订阅事件后经 WebSocket 推送给浏览器。浏览器关闭不影响采集和计算。
+- 每类进程可独立启动、停止、重启和扩容；单个进程崩溃后由进程管理器自动拉起。
+
+### 10.2 前端（React + TypeScript）响应式要求
+- 移动优先（mobile-first）设计，同一套代码适配手机 Chrome 与桌面 Chrome。
+- 手机端：单列布局、底部导航或折叠菜单、触控友好的按钮（≥ 44px）、图表简化并支持横屏/全屏查看、关键行情优先展示。
+- 桌面端：多面板完整分析界面（行情表、多图表、数据质量、配置管理）。
+- 实时数据通过 WSS 推送，断线自动重连并在界面显示连接状态与数据延迟。
+
+### 10.3 环境与配置分离
+- `APP_ENV = dev | test | prod`；同一份代码，不同环境只通过配置区分。
+- `dev`：本机 `.env`；`test`：独立测试库；`prod`：**服务器环境变量或密钥管理服务**注入，生产环境不使用 `.env` 文件，不在镜像/仓库中保存任何秘钥。
+- 所有外部地址（数据库、Redis、对外域名、CORS 白名单）均为配置项，代码中不得写死 `localhost`（测试除外）。
+- 日志输出到 stdout/stderr，便于云端日志收集；生产环境禁止输出秘钥与完整 Token。
+
+### 10.4 安全要求
+- 全站 HTTPS / WSS，HTTP 自动跳转；启用 HSTS。
+- 用户登录认证：密码使用强哈希（argon2 或 bcrypt）存储；登录失败限流；支持后续增加 TOTP 二次验证。
+- 会话/Token：短期 access token + 可撤销的 refresh token，或服务端 Session；Cookie 使用 `HttpOnly`、`Secure`、`SameSite`；WebSocket 连接同样需要认证。
+- PostgreSQL、Redis 只监听内网/本机，**不对公网开放端口**；数据库账号按最小权限划分（应用账号不是超级用户）。
+- 数据源 API Key、券商凭证只存在于服务器端（环境变量或密钥管理服务），**绝不下发到浏览器**，前端代码与 API 响应中不得包含。
+- 用户与认证数据使用独立 schema（预留 `auth`），审计日志使用独立 schema（预留 `audit`），append-only。
+
+### 10.5 实盘交易授权（硬性要求）
+- 实盘交易能力默认关闭，需要服务端配置显式开启。
+- 交易权限与查看权限分离：登录后只能查看；执行交易需要**单独的二次授权**（例如重新输入密码或 TOTP），授权有效期短。
+- 每笔订单在提交前必须展示风险确认（标的、方向、数量、价格、预估金额、风险检查结果），由用户明确确认；风控规则（单笔/单日上限、持仓集中度等）在服务端强制执行，前端不可绕过。
+- 所有交易请求、授权、确认、结果写入 append-only 审计日志。
+- 自动化策略下单（如未来启用）必须另行审批与限额，不得复用人工交易授权。
+
+### 10.6 对当前阶段（Market Data Engine）的约束
+当前阶段**不开发** API、前端、认证、部署代码，但实现时必须保证以后无需推翻：
+- 实时行情订阅（Step 4）实现为**可在无界面后台进程中长期运行的服务类**；CLI 监控程序只是它的一个调用方，不能把订阅逻辑写在 CLI 里。
+- 实时行情更新通过一个**事件发布接口**向外分发（当前可实现为进程内回调），以后可替换为 Redis pub/sub → WebSocket，而不改动采集逻辑。
+- 支持优雅退出（SIGTERM）、断线重连、启动时从数据库读取监控列表并感知变化，适配进程管理器托管。
+- 所有业务操作通过可复用的服务函数实现，保证后续 FastAPI 可直接调用。
+- 本地 PostgreSQL 仅用于开发；所有连接信息来自配置，迁移（Alembic）同样适用于云端数据库。
+
