@@ -10,7 +10,7 @@
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| Phase 2 | Market Data Engine（数据接入层） | 进行中：Step 0 ✅ Step 1 ✅（PostgreSQL / 迁移 / Exchange Calendar） |
+| Phase 2 | Market Data Engine（数据接入层） | 进行中：Step 0 ✅ Step 1 ✅（PostgreSQL / 迁移 / Exchange Calendar）Step 2B 待验收（统一数据模型 / Instrument Registry / 24 标的） |
 | 后续 | Factor Engine / Risk Engine / Backtesting Engine / Portfolio Optimization / Market Regime Detection | 未开始，**禁止提前开发** |
 | 后续 | Web 平台：FastAPI 后端 + React/TypeScript 响应式前端 + WebSocket + 认证 | 未开始，**禁止提前开发** |
 | 后续 | 云端部署（容器化、HTTPS、生产配置） | 未开始，**禁止提前开发部署代码** |
@@ -89,12 +89,30 @@ deploy/              # 容器与部署配置
 - Provider 只负责：取数 → 保存原始响应 → 转换为统一模型。不做选优、不做跨源逻辑。
 - 数据源必需的第三方 SDK 作为 optional extras 安装，缺失时该 Provider 报告"不可用"，不影响其它模块。
 
-### 4.2 Instrument Registry
-- 内部统一主键 `instrument_id`（代理键），所有业务表通过它关联标的，**不使用供应商代码作为外键**。
-- `asset_type` 区分：`STOCK` / `ETF` / `INDEX`（后续可扩展 FUTURE、OPTION、FX、CRYPTO 等）。
-- 标的属性：规范代码（canonical symbol，如 `BRK.B`）、市场（`US`、`HK`…）、主上市交易所（MIC，如 `XNAS`、`XNYS`、`ARCX`）、币种、名称、上市/退市日期、状态。
-- `symbol_mappings`：(instrument_id, data_source, vendor_symbol, valid_from, valid_to)。示例：`BRK.B` → Longbridge `BRK.B.US` / yfinance `BRK-B`；`SOX` → yfinance `^SOX`。代码映射带有效期，以支持改名、换代码。
-- 监控列表（watchlist）是独立实体，引用 instrument_id，可动态增删，运行中的程序须能感知变化。
+### 4.2 Instrument Registry（`pqp.instruments`，迁移 0003）
+- **身份**：`instrument_id` 是唯一身份，永不复用、永不修改；所有业务表只通过它关联标的，**不使用任何 symbol 作为外键**。
+- **不凭 symbol 判断同一资产**：规范代码只是标签，唯一性仅限"同市场 + 同资产类型 + 未退市"（`uq_instruments_live_symbol`）；同名的股票/ETF/指数可以并存，退市后代码可被新标的复用（新 `instrument_id`）。导入/合并时属性不一致一律报冲突，不自动合并。
+- **资产类型**：`STOCK` / `ETF` / `INDEX`；`OPTION` / `FUTURE` 已预留（枚举、`ref.derivative_contracts`、`UNDERLYING` 关系），暂无数据源支持。
+- **规范代码 vs 供应商代码**：规范代码（如 `BRK.B`、`SPX`、`COMP`）存 `ref.instruments`；供应商代码只存 `ref.symbol_mappings`（如 yfinance `BRK-B`、`^GSPC`）。
+- **供应商映射**：每个数据源独立一行，带 `valid_from/valid_to`（半开区间）、`verification_status`（VERIFIED / UNVERIFIED / UNKNOWN / FAILED）、`verified_at`、`attributes`（如 IBKR `sec_type`）。数据库排他约束保证任一日期：每个 (标的, 数据源) 只有一个映射、每个 (数据源, 供应商代码) 只指向一个标的。改代码 = 关闭旧行 + 新增一行（`remap`），不改写历史。**只有真实 API 验证过的映射才能标 VERIFIED。**
+- **标识符**：`ref.instrument_identifiers`（ISIN / FIGI / CUSIP / CIK / LEI…，带有效期）。CIK、LEI 为发行人级，允许多个份额类别共享。
+- **生命周期**：`rename`（改代码，保留 `instrument_id`，写 `ref.symbol_history`）、`delist`（关闭映射、移出监控列表、保留全部历史）、`relist`（同一标的重新上市，新增 `ref.listing_periods` 记录）。退市标的永不删除；`delete` 只允许删除无任何引用的误建标的。
+- **关系**：`ref.instrument_relations`（带有效期），如 ETF `TRACKS` 指数（SPY→SPX、QQQ→NDX、DIA→DJI、IWM→RUT），类型规则在 `RELATION_RULES` 中校验。
+- **监控列表**：`ref.watchlist_members` 保留完整加入/移除历史（`removed_at`、`removal_reason`），支持任意时点查询。
+- **审计**：所有注册表变更写入 append-only 的 `ref.registry_events`（actor、before/after、reason）。
+- 初始清单：`config/watchlist.seed.yaml`（文档 `docs/watchlist.md`），用 `mdata seed` 幂等导入；导入后以数据库为准。
+
+### 4.2.1 资产类型差异（`pqp.core.asset_profiles`）
+- 每种资产类型有 `AssetProfile`：是否可交易、数值单位（`PRICE` / `INDEX_POINTS`）、是否有公司财务报表、是否有公司行动、是否应有成交量/买卖盘/逐笔/盘口、是否有盘前盘后、是否有到期日。
+- **指数**：不可交易、单位为指数点、无财务报表（无 PE/EPS）、无成交量/买卖盘。**ETF**：可交易、有分红拆股，但无经营公司财务报表。
+- 估值、基本面、数据质量、交易执行等模块**必须读取 profile / 标的字段**（`is_tradable`、`value_unit`、`has_financial_statements`），不得假设所有标的都像普通股票。
+- 新增股票/ETF/指数只是数据操作（注册 + 映射 + 关系），不需要改代码或表结构。
+
+### 4.2.2 统一行情数据模型（`pqp.core.models`）
+- `Quote`、`Trade`、`Bar`、`OrderBook`(+`BookLevel`)、`CorporateAction`、`TradingSession`：pydantic 不可变模型，与数据库/供应商无关（`pqp.core` 禁止 import SQLAlchemy、YAML、供应商 SDK，有测试校验）。
+- 时间戳必须带时区，统一转为 UTC；供应商缺失的字段一律可为空；只校验结构，不因数值异常（负价、交叉盘口）拒绝数据。
+- 字段名与 normalized 层表列一一对应（有测试校验）：`md.quotes`、`md.trades`、`md.bars`、`md.order_book_snapshots`、`ref.corporate_actions`。
+- 分层边界：raw（`raw.payloads`，原样）→ normalized（上述模型，每源一行，`raw_ref_id` 回指）→ curated（跨源选优，仅由 priority 模块写入）。
 
 ### 4.3 Exchange Calendar
 - 统一封装在 `pqp.calendar`，其它模块不得直接调用 pandas_market_calendars。
@@ -169,7 +187,7 @@ deploy/              # 容器与部署配置
 
 - 本机 PostgreSQL 16（Homebrew，`brew services start|stop postgresql@16`），只监听 127.0.0.1。
 - 数据库：`pqp`（正式）与 `pqp_test`（集成测试专用），角色 `pqp`（非超级用户），会话时区固定 UTC。
-- 迁移只用 Alembic：`uv run alembic upgrade head`。修改模型后用 `uv run alembic revision --autogenerate -m "..."` 生成，人工审核后提交；`uv run alembic check` 必须无差异。
+- 迁移只用 Alembic：`uv run alembic upgrade head`；测试库用 `uv run alembic -x db=test ...`。**禁止在命令行、shell 变量或日志中出现数据库 URL/密码**（会被回显）。修改模型后用 `uv run alembic revision --autogenerate -m "..."` 生成，人工审核后提交；`uv run alembic check` 必须无差异。
 - **已应用到 `pqp` 的迁移文件禁止修改**，只能新增迁移。
 - 约束/索引名不得超过 63 字符（PostgreSQL 会静默截断，有单元测试校验）。
 - 集成测试只连接 `TEST_DATABASE_URL`，库名必须以 `_test` 结尾且不等于 `DATABASE_URL`，否则拒绝运行；测试数据使用 `ZZTEST*` 前缀与 `internal` 数据源，并在事务内回滚。
@@ -183,6 +201,11 @@ uv run pytest tests/unit          # 仅单元测试
 uv run pytest -m integration      # 仅集成测试（需要 TEST_DATABASE_URL）
 uv run alembic upgrade head       # 迁移正式库
 uv run alembic check              # 校验模型与数据库一致
+uv run alembic -x db=test upgrade head   # 测试库（URL 取自 TEST_DATABASE_URL）
+uv run mdata seed config/watchlist.seed.yaml [--dry-run]   # 导入/校验初始标的
+uv run mdata instruments list|show|add|rename|delist|relist|delete
+uv run mdata mappings add|close|verify
+uv run mdata watchlist show [--history]|add|remove
 uv run ruff check . && uv run ruff format --check .
 uv run mypy src
 ```

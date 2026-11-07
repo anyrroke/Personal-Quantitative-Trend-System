@@ -1,0 +1,468 @@
+# Initial watchlist seed - DRAFT v2, pending user confirmation (2026-11-07). NOT imported.
+#
+# Seed file only: after import, the database (ref.instruments / ref.symbol_mappings /
+# ref.watchlist_members) is the source of truth.
+#
+# verification:
+#   verified    - confirmed by a real API call
+#   unverified  - follows the vendor's documented format; NOT checked against the API
+#   unknown     - symbol / coverage not known; must be discovered against the real API
+#
+# yfinance symbols verified 2026-11-07 with yfinance 1.8.0 Ticker.info (verified_on below)
+# (quoteType, exchange, currency). All 6 indices returned trailingPE / trailingEps = None.
+#
+# attributes:
+#   tradable                 - can be bought/sold directly (indices cannot; use ETFs/futures)
+#   has_financial_statements - issuer files company financials (only operating companies)
+#   value_unit               - PRICE (currency per share) or INDEX_POINTS
+#
+# identifiers: registry-wide ids (CIK is SEC issuer-level, shared by share classes).
+# relations:   e.g. ETF -TRACKS-> INDEX, by canonical symbol + asset type.
+
+watchlist:
+  name: core
+  description: Phase 2 initial monitoring list (24 instruments)
+
+instruments:
+  # ---------------- Semiconductors / storage ----------------
+  - symbol: MU
+    name: "Micron Technology, Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "MU.US", verification: unverified}
+      yfinance: {symbol: MU, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: MU, verification: unverified}
+      alpha_vantage: {symbol: MU, verification: unverified}
+      ibkr: {symbol: MU, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0000723125", verification: unverified}
+  - symbol: NVDA
+    name: "NVIDIA Corporation"
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "NVDA.US", verification: unverified}
+      yfinance: {symbol: NVDA, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: NVDA, verification: unverified}
+      alpha_vantage: {symbol: NVDA, verification: unverified}
+      ibkr: {symbol: NVDA, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001045810", verification: unverified}
+  - symbol: AMD
+    name: "Advanced Micro Devices, Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "AMD.US", verification: unverified}
+      yfinance: {symbol: AMD, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: AMD, verification: unverified}
+      alpha_vantage: {symbol: AMD, verification: unverified}
+      ibkr: {symbol: AMD, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0000002488", verification: unverified}
+  - symbol: MRVL
+    name: "Marvell Technology, Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    note: "CIK is the post-2021 Delaware registrant; the old Marvell Technology Group CIK differs"
+    mappings:
+      longbridge: {symbol: "MRVL.US", verification: unverified}
+      yfinance: {symbol: MRVL, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: MRVL, verification: unverified}
+      alpha_vantage: {symbol: MRVL, verification: unverified}
+      ibkr: {symbol: MRVL, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001835632", verification: unverified}
+  - symbol: WDC
+    name: "Western Digital Corporation"
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "WDC.US", verification: unverified}
+      yfinance: {symbol: WDC, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: WDC, verification: unverified}
+      alpha_vantage: {symbol: WDC, verification: unverified}
+      ibkr: {symbol: WDC, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0000106040", verification: unverified}
+  # ---------------- Other single names ----------------
+  - symbol: MRNA
+    name: "Moderna, Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "MRNA.US", verification: unverified}
+      yfinance: {symbol: MRNA, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: MRNA, verification: unverified}
+      alpha_vantage: {symbol: MRNA, verification: unverified}
+      ibkr: {symbol: MRNA, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001682852", verification: unverified}
+  - symbol: "BRK.B"
+    name: "Berkshire Hathaway Inc. (Class B)"
+    asset_type: STOCK
+    market: US
+    exchange: XNYS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "BRK.B.US", verification: unverified}
+      yfinance: {symbol: "BRK-B", verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: "BRK-B", verification: unverified}
+      alpha_vantage: {symbol: "BRK-B", verification: unverified}
+      ibkr: {symbol: "BRK B", sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001067983", verification: unverified}
+  # ---------------- Mega-cap tech ----------------
+  - symbol: AAPL
+    name: "Apple Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "AAPL.US", verification: unverified}
+      yfinance: {symbol: AAPL, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: AAPL, verification: unverified}
+      alpha_vantage: {symbol: AAPL, verification: unverified}
+      ibkr: {symbol: AAPL, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0000320193", verification: unverified}
+  - symbol: MSFT
+    name: "Microsoft Corporation"
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "MSFT.US", verification: unverified}
+      yfinance: {symbol: MSFT, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: MSFT, verification: unverified}
+      alpha_vantage: {symbol: MSFT, verification: unverified}
+      ibkr: {symbol: MSFT, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0000789019", verification: unverified}
+  - symbol: GOOGL
+    name: "Alphabet Inc. (Class A)"
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "GOOGL.US", verification: unverified}
+      yfinance: {symbol: GOOGL, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: GOOGL, verification: unverified}
+      alpha_vantage: {symbol: GOOGL, verification: unverified}
+      ibkr: {symbol: GOOGL, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001652044", verification: unverified}
+  - symbol: AMZN
+    name: "Amazon.com, Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "AMZN.US", verification: unverified}
+      yfinance: {symbol: AMZN, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: AMZN, verification: unverified}
+      alpha_vantage: {symbol: AMZN, verification: unverified}
+      ibkr: {symbol: AMZN, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001018724", verification: unverified}
+  - symbol: META
+    name: "Meta Platforms, Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "META.US", verification: unverified}
+      yfinance: {symbol: META, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: META, verification: unverified}
+      alpha_vantage: {symbol: META, verification: unverified}
+      ibkr: {symbol: META, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001326801", verification: unverified}
+  - symbol: TSLA
+    name: "Tesla, Inc."
+    asset_type: STOCK
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: true
+      value_unit: PRICE
+    mappings:
+      longbridge: {symbol: "TSLA.US", verification: unverified}
+      yfinance: {symbol: TSLA, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: TSLA, verification: unverified}
+      alpha_vantage: {symbol: TSLA, verification: unverified}
+      ibkr: {symbol: TSLA, sec_type: STK, verification: unverified}
+    identifiers:
+      - {type: CIK, value: "0001318605", verification: unverified}
+  # ---------------- Market indices (not tradable, no financial statements) ----------------
+  - symbol: SPX
+    name: "S&P 500"
+    asset_type: INDEX
+    market: US
+    exchange: null
+    currency: USD
+    attributes:
+      tradable: false
+      has_financial_statements: false
+      value_unit: INDEX_POINTS
+      calculated_by: "S&P Dow Jones Indices"
+    mappings:
+      longbridge: {symbol: ".SPX.US", verification: unknown}
+      yfinance: {symbol: "^GSPC", verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: "^GSPC", verification: unverified}
+      alpha_vantage: {symbol: null, verification: unknown}
+      ibkr: {symbol: SPX, sec_type: IND, exchange: CBOE, verification: unverified}
+  - symbol: NDX
+    name: "Nasdaq-100"
+    asset_type: INDEX
+    market: US
+    exchange: null
+    currency: USD
+    attributes:
+      tradable: false
+      has_financial_statements: false
+      value_unit: INDEX_POINTS
+      calculated_by: Nasdaq
+    mappings:
+      longbridge: {symbol: ".NDX.US", verification: unknown}
+      yfinance: {symbol: "^NDX", verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: "^NDX", verification: unverified}
+      alpha_vantage: {symbol: null, verification: unknown}
+      ibkr: {symbol: NDX, sec_type: IND, exchange: NASDAQ, verification: unverified}
+  - symbol: COMP
+    name: "Nasdaq Composite"
+    asset_type: INDEX
+    market: US
+    exchange: null
+    currency: USD
+    attributes:
+      tradable: false
+      has_financial_statements: false
+      value_unit: INDEX_POINTS
+      calculated_by: Nasdaq
+    note: "Nasdaq's official symbol is COMP; Yahoo uses ^IXIC"
+    mappings:
+      longbridge: {symbol: ".IXIC.US", verification: unknown}
+      yfinance: {symbol: "^IXIC", verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: "^IXIC", verification: unverified}
+      alpha_vantage: {symbol: null, verification: unknown}
+      ibkr: {symbol: COMP, sec_type: IND, exchange: NASDAQ, verification: unverified}
+  - symbol: DJI
+    name: "Dow Jones Industrial Average"
+    asset_type: INDEX
+    market: US
+    exchange: null
+    currency: USD
+    attributes:
+      tradable: false
+      has_financial_statements: false
+      value_unit: INDEX_POINTS
+      calculated_by: "S&P Dow Jones Indices"
+    note: "IBKR symbol INDU; venue unverified"
+    mappings:
+      longbridge: {symbol: ".DJI.US", verification: unknown}
+      yfinance: {symbol: "^DJI", verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: "^DJI", verification: unverified}
+      alpha_vantage: {symbol: null, verification: unknown}
+      ibkr: {symbol: INDU, sec_type: IND, exchange: CME, verification: unverified}
+  - symbol: RUT
+    name: "Russell 2000"
+    asset_type: INDEX
+    market: US
+    exchange: null
+    currency: USD
+    attributes:
+      tradable: false
+      has_financial_statements: false
+      value_unit: INDEX_POINTS
+      calculated_by: "FTSE Russell"
+    mappings:
+      longbridge: {symbol: ".RUT.US", verification: unknown}
+      yfinance: {symbol: "^RUT", verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: "^RUT", verification: unverified}
+      alpha_vantage: {symbol: null, verification: unknown}
+      ibkr: {symbol: RUT, sec_type: IND, exchange: RUSSELL, verification: unverified}
+  - symbol: SOX
+    name: "PHLX Semiconductor Index"
+    asset_type: INDEX
+    market: US
+    exchange: null
+    currency: USD
+    attributes:
+      tradable: false
+      has_financial_statements: false
+      value_unit: INDEX_POINTS
+      calculated_by: Nasdaq
+    mappings:
+      longbridge: {symbol: ".SOX.US", verification: unknown}
+      yfinance: {symbol: "^SOX", verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: "^SOX", verification: unverified}
+      alpha_vantage: {symbol: null, verification: unknown}
+      ibkr: {symbol: SOX, sec_type: IND, exchange: NASDAQ, verification: unverified}
+  # ---------------- ETFs (tradable funds, not indices) ----------------
+  - symbol: SMH
+    name: "VanEck Semiconductor ETF"
+    asset_type: ETF
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      tracks: "MVIS US Listed Semiconductor 25 Index"
+    note: "Tracks MVIS US Listed Semiconductor 25 Index"
+    mappings:
+      longbridge: {symbol: "SMH.US", verification: unverified}
+      yfinance: {symbol: SMH, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: SMH, verification: unverified}
+      alpha_vantage: {symbol: SMH, verification: unverified}
+      ibkr: {symbol: SMH, sec_type: STK, verification: unverified}
+  - symbol: SPY
+    name: "SPDR S&P 500 ETF Trust"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      tracks: "S&P 500"
+    note: "Tracks S&P 500"
+    mappings:
+      longbridge: {symbol: "SPY.US", verification: unverified}
+      yfinance: {symbol: SPY, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: SPY, verification: unverified}
+      alpha_vantage: {symbol: SPY, verification: unverified}
+      ibkr: {symbol: SPY, sec_type: STK, verification: unverified}
+    relations:
+      - {type: TRACKS, target: SPX, target_asset_type: INDEX}
+  - symbol: QQQ
+    name: "Invesco QQQ Trust"
+    asset_type: ETF
+    market: US
+    exchange: XNAS
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      tracks: "Nasdaq-100"
+    note: "Tracks Nasdaq-100"
+    mappings:
+      longbridge: {symbol: "QQQ.US", verification: unverified}
+      yfinance: {symbol: QQQ, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: QQQ, verification: unverified}
+      alpha_vantage: {symbol: QQQ, verification: unverified}
+      ibkr: {symbol: QQQ, sec_type: STK, verification: unverified}
+    relations:
+      - {type: TRACKS, target: NDX, target_asset_type: INDEX}
+  - symbol: DIA
+    name: "SPDR Dow Jones Industrial Average ETF Trust"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      tracks: "Dow Jones Industrial Average"
+    note: "Tracks Dow Jones Industrial Average"
+    mappings:
+      longbridge: {symbol: "DIA.US", verification: unverified}
+      yfinance: {symbol: DIA, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: DIA, verification: unverified}
+      alpha_vantage: {symbol: DIA, verification: unverified}
+      ibkr: {symbol: DIA, sec_type: STK, verification: unverified}
+    relations:
+      - {type: TRACKS, target: DJI, target_asset_type: INDEX}
+  - symbol: IWM
+    name: "iShares Russell 2000 ETF"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      tracks: "Russell 2000"
+    note: "Tracks Russell 2000"
+    mappings:
+      longbridge: {symbol: "IWM.US", verification: unverified}
+      yfinance: {symbol: IWM, verification: verified, verified_on: 2026-11-07}
+      fmp: {symbol: IWM, verification: unverified}
+      alpha_vantage: {symbol: IWM, verification: unverified}
+      ibkr: {symbol: IWM, sec_type: STK, verification: unverified}
+    relations:
+      - {type: TRACKS, target: RUT, target_asset_type: INDEX}

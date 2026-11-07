@@ -14,7 +14,6 @@ Bar timestamp conventions (shared by all providers and quality checks):
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 from functools import lru_cache
 from zoneinfo import ZoneInfo
@@ -23,28 +22,9 @@ import pandas as pd
 import pandas_market_calendars as pmc
 
 from pqp.core.enums import Interval, MarketSession
+from pqp.core.models.session import TradingSession
 
 DEFAULT_CALENDAR = "NYSE"
-
-
-@dataclass(frozen=True, slots=True)
-class SessionTimes:
-    """One trading session in UTC. Pre/post are None if the exchange has no extended hours."""
-
-    session_date: date
-    pre_open: datetime | None
-    regular_open: datetime
-    regular_close: datetime
-    post_close: datetime | None
-    is_early_close: bool
-
-    @property
-    def extended_open(self) -> datetime:
-        return self.pre_open or self.regular_open
-
-    @property
-    def extended_close(self) -> datetime:
-        return self.post_close or self.regular_close
 
 
 def _require_aware(ts: datetime, name: str = "timestamp") -> datetime:
@@ -63,14 +43,14 @@ class ExchangeCalendar:
         market_times = set(self._cal.market_times)
         self._has_pre = "pre" in market_times
         self._has_post = "post" in market_times
-        self._sessions_by_year: dict[int, dict[date, SessionTimes]] = {}
+        self._sessions_by_year: dict[int, dict[date, TradingSession]] = {}
 
     def __repr__(self) -> str:
         return f"ExchangeCalendar({self.code!r})"
 
     # ---- schedule ---------------------------------------------------------------------
 
-    def _year(self, year: int) -> dict[date, SessionTimes]:
+    def _year(self, year: int) -> dict[date, TradingSession]:
         cached = self._sessions_by_year.get(year)
         if cached is not None:
             return cached
@@ -80,10 +60,10 @@ class ExchangeCalendar:
             f"{year}-01-01", f"{year}-12-31", tz="UTC", start=start_col, end=end_col
         )
         early = set(self._cal.early_closes(sched).index)
-        sessions: dict[date, SessionTimes] = {}
+        sessions: dict[date, TradingSession] = {}
         for idx, row in sched.iterrows():
             d = idx.date()
-            sessions[d] = SessionTimes(
+            sessions[d] = TradingSession(
                 session_date=d,
                 pre_open=row["pre"].to_pydatetime() if self._has_pre else None,
                 regular_open=row["market_open"].to_pydatetime(),
@@ -94,13 +74,13 @@ class ExchangeCalendar:
         self._sessions_by_year[year] = sessions
         return sessions
 
-    def session(self, d: date) -> SessionTimes | None:
+    def session(self, d: date) -> TradingSession | None:
         """Session for an exchange-local date, or None if the exchange is closed."""
         return self._year(d.year).get(d)
 
-    def sessions(self, start: date, end: date) -> list[SessionTimes]:
+    def sessions(self, start: date, end: date) -> list[TradingSession]:
         """All sessions with start <= session_date <= end (exchange-local dates)."""
-        out: list[SessionTimes] = []
+        out: list[TradingSession] = []
         for year in range(start.year, end.year + 1):
             out.extend(s for d, s in sorted(self._year(year).items()) if start <= d <= end)
         return out

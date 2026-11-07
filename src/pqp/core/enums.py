@@ -12,6 +12,16 @@ class AssetType(StrEnum):
     STOCK = "STOCK"
     ETF = "ETF"
     INDEX = "INDEX"
+    # Reserved: registry and schema accept them; no provider supports them yet.
+    OPTION = "OPTION"
+    FUTURE = "FUTURE"
+
+
+class ValueUnit(StrEnum):
+    """What a price-like number means for an instrument."""
+
+    PRICE = "PRICE"  # currency per share / contract
+    INDEX_POINTS = "INDEX_POINTS"  # calculated level, not a tradable price
 
 
 class InstrumentStatus(StrEnum):
@@ -140,3 +150,53 @@ class StatementType(StrEnum):
     BALANCE = "BALANCE"
     CASHFLOW = "CASHFLOW"
     OTHER = "OTHER"
+
+
+class VerificationStatus(StrEnum):
+    """State of a vendor symbol mapping. Only VERIFIED was confirmed by a real API call."""
+
+    VERIFIED = "VERIFIED"
+    UNVERIFIED = "UNVERIFIED"  # documented format, never checked
+    UNKNOWN = "UNKNOWN"  # symbol or coverage not known; vendor_symbol may be NULL
+    FAILED = "FAILED"  # checked against the API and rejected
+
+
+class IdentifierType(StrEnum):
+    """Vendor-neutral identifiers. Used to decide identity instead of ticker symbols."""
+
+    ISIN = "ISIN"
+    CUSIP = "CUSIP"
+    FIGI = "FIGI"
+    COMPOSITE_FIGI = "COMPOSITE_FIGI"
+    SHARE_CLASS_FIGI = "SHARE_CLASS_FIGI"
+    LEI = "LEI"  # issuer level
+    CIK = "CIK"  # SEC issuer level (shared by share classes, e.g. GOOG / GOOGL)
+
+
+class RelationType(StrEnum):
+    TRACKS = "TRACKS"  # ETF -> index it is designed to track
+    UNDERLYING = "UNDERLYING"  # option / future -> underlying instrument
+    CONSTITUENT_OF = "CONSTITUENT_OF"  # stock -> index membership
+    SHARE_CLASS_OF = "SHARE_CLASS_OF"  # e.g. GOOG -> GOOGL
+    SUCCESSOR_OF = "SUCCESSOR_OF"  # new instrument replacing an old one (merger, re-domicile)
+
+
+class OptionRight(StrEnum):
+    CALL = "CALL"
+    PUT = "PUT"
+
+
+class RegistryAction(StrEnum):
+    CREATE = "CREATE"
+    UPDATE = "UPDATE"
+    DELETE = "DELETE"
+    RENAME = "RENAME"
+    DELIST = "DELIST"
+    RELIST = "RELIST"
+    MAP = "MAP"
+    UNMAP = "UNMAP"
+    VERIFY = "VERIFY"
+    LINK = "LINK"
+    UNLINK = "UNLINK"
+    WATCH = "WATCH"
+    UNWATCH = "UNWATCH"

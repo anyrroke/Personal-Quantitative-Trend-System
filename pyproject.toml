@@ -16,6 +16,7 @@ dependencies = [
     "tenacity>=9.0",
     "typer>=0.12",
     "rich>=13.7",
+    "pyyaml>=6.0",
 ]
 
 # Vendor SDKs are optional: a missing SDK only disables that provider.
@@ -34,6 +35,7 @@ dev = [
     "ruff>=0.15",
     "mypy>=1.15",
     "pandas-stubs>=3.0",
+    "types-pyyaml>=6.0",
 ]
 
 [build-system]
@@ -49,7 +51,10 @@ addopts = "-ra --strict-markers --strict-config"
 markers = [
     "integration: hits real external APIs or databases; skipped when credentials are missing",
 ]
-filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+filterwarnings = [
+    "error::pytest.PytestUnraisableExceptionWarning",
+    "error::sqlalchemy.exc.SADeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["src/pqp"]

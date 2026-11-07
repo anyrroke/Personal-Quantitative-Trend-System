@@ -62,3 +62,11 @@ def test_storage_does_not_depend_on_market_data() -> None:
     for path in (SRC / "storage").rglob("*.py"):
         bad = {m for m in _imports(path) if m.startswith(("pqp.market_data", "pqp.cli"))}
         assert not bad, f"{path.relative_to(SRC)} imports {bad}"
+
+
+def test_core_is_storage_and_vendor_neutral() -> None:
+    """Domain models must not depend on the database, YAML, or any vendor SDK."""
+    forbidden = {"sqlalchemy", "alembic", "psycopg", "yaml", "pandas_market_calendars"}
+    for path in (SRC / "core").rglob("*.py"):
+        bad = {m for m in _imports(path) if m.split(".")[0] in forbidden | VENDOR_SDKS}
+        assert not bad, f"{path.relative_to(SRC)} imports {bad}"

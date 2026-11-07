@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
     BigInteger,
@@ -12,11 +13,13 @@ from sqlalchemy import (
     Index,
     Integer,
     Numeric,
+    SmallInteger,
     String,
     UniqueConstraint,
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from pqp.core.enums import Interval, MarketSession, PriceAdjustment, QualityStatus
@@ -64,6 +67,53 @@ class Quote(TraceabilityMixin, Base):
         Integer,
         Computed("(EXTRACT(EPOCH FROM (received_at - source_ts)) * 1000)::integer", persisted=True),
     )
+
+
+class Trade(TraceabilityMixin, Base):
+    """Individual print. `source_ts` is the execution time reported by the source."""
+
+    __tablename__ = "trades"
+    __table_args__ = (
+        Index(None, "instrument_id", "source_ts"),
+        Index(
+            "uq_trades_vendor_trade_id",
+            "instrument_id",
+            "source",
+            "vendor_trade_id",
+            unique=True,
+            postgresql_where=text("vendor_trade_id IS NOT NULL"),
+        ),
+        quality_score_check(),
+        {"schema": SCHEMA},
+    )
+
+    trade_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    instrument_id: Mapped[int] = instrument_fk()
+    price: Mapped[Decimal]
+    size: Mapped[Decimal | None] = mapped_column(QUANTITY)
+    session: Mapped[MarketSession | None] = mapped_column(text_enum(MarketSession))
+    vendor_trade_id: Mapped[str | None] = mapped_column(String(64))
+    venue: Mapped[str | None] = mapped_column(String(10))
+    conditions: Mapped[list[str]] = mapped_column(
+        ARRAY(String(16)), server_default=text("'{}'::varchar[]")
+    )
+
+
+class OrderBookSnapshot(TraceabilityMixin, Base):
+    """Depth snapshot; levels stored best-first as JSONB [{price, size, order_count}]."""
+
+    __tablename__ = "order_book_snapshots"
+    __table_args__ = (
+        UniqueConstraint("instrument_id", "source", "source_ts"),
+        quality_score_check(),
+        {"schema": SCHEMA},
+    )
+
+    snapshot_id: Mapped[int] = mapped_column(BigInteger, Identity(), primary_key=True)
+    instrument_id: Mapped[int] = instrument_fk()
+    depth: Mapped[int] = mapped_column(SmallInteger)
+    bids: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    asks: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
 
 
 class _BarColumns:

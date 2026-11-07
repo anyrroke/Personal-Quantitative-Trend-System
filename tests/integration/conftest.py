@@ -7,6 +7,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import Connection, Engine, make_url, text
+from sqlalchemy.orm import Session
 
 from pqp.core.config import get_settings
 from pqp.storage import create_db_engine
@@ -72,3 +73,13 @@ def conn(migrated_engine: Engine) -> Iterator[Connection]:
             yield connection
         finally:
             trans.rollback()
+
+
+@pytest.fixture
+def session(conn: Connection) -> Iterator[Session]:
+    """ORM session joined to the rolled-back test transaction (commits become savepoints)."""
+    s = Session(bind=conn, join_transaction_mode="create_savepoint")
+    try:
+        yield s
+    finally:
+        s.close()

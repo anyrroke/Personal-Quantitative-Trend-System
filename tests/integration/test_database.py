@@ -42,7 +42,8 @@ def add_instrument(conn: Connection, symbol: str = "ZZTEST", **extra: Any) -> in
         scalar(
             conn,
             "INSERT INTO ref.instruments (canonical_symbol, market, asset_type, currency, "
-            "delisted_on) VALUES (:symbol, 'US', 'STOCK', 'USD', :delisted_on) "
+            "delisted_on, value_unit, is_tradable, has_financial_statements) "
+            "VALUES (:symbol, 'US', 'STOCK', 'USD', :delisted_on, 'PRICE', true, true) "
             "RETURNING instrument_id",
             **values,
         )
@@ -80,14 +81,14 @@ def test_models_match_database(migrated_engine: Engine, test_db_url: str) -> Non
 
 
 def test_at_head(conn: Connection) -> None:
-    assert scalar(conn, "SELECT version_num FROM public.alembic_version") == "0002"
+    assert scalar(conn, "SELECT version_num FROM public.alembic_version") == "0003"
 
 
 def test_schemas_and_tables_exist(migrated_engine: Engine) -> None:
     insp = inspect(migrated_engine)
     assert set(SCHEMAS) <= set(insp.get_schema_names())
     counts = {schema: len(insp.get_table_names(schema=schema)) for schema in SCHEMAS}
-    assert counts == {"ref": 8, "raw": 1, "md": 3, "fund": 2, "macro": 2, "dq": 4, "curated": 2}
+    assert counts == {"ref": 14, "raw": 1, "md": 5, "fund": 2, "macro": 2, "dq": 4, "curated": 2}
 
 
 def test_reference_seed(conn: Connection) -> None:
@@ -275,8 +276,9 @@ def test_source_priority_scope_unique_with_nulls(conn: Connection) -> None:
     ("stmt", "constraint"),
     [
         (
-            "INSERT INTO ref.instruments (canonical_symbol, market, asset_type, currency) "
-            "VALUES ('ZZTEST', 'US', 'BOND', 'USD')",
+            "INSERT INTO ref.instruments (canonical_symbol, market, asset_type, currency, "
+            "value_unit, is_tradable, has_financial_statements) "
+            "VALUES ('ZZTEST', 'US', 'BOND', 'USD', 'PRICE', true, false)",
             "ck_instruments_assettype",
         ),
         (

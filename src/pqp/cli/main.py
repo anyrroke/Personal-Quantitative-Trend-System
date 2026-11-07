@@ -5,9 +5,14 @@ from rich.console import Console
 from rich.table import Table
 
 from pqp import __version__
+from pqp.cli.registry_cli import instruments_app, mappings_app, seed, watchlist_app
 from pqp.core.config import Settings, get_settings
 
 app = typer.Typer(help="PersonalQuantPlatform market data CLI", no_args_is_help=True)
+app.add_typer(instruments_app, name="instruments")
+app.add_typer(mappings_app, name="mappings")
+app.add_typer(watchlist_app, name="watchlist")
+app.command("seed")(seed)
 console = Console()
 
 CREDENTIAL_GROUPS: dict[str, tuple[str, ...]] = {

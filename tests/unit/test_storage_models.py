@@ -28,6 +28,8 @@ TRACE_COLUMNS = {
 TRACEABLE = {
     "md.quotes",
     "md.bars",
+    "md.trades",
+    "md.order_book_snapshots",
     "fund.filings",
     "fund.financial_facts",
     "macro.observations",
@@ -54,9 +56,11 @@ def test_expected_core_tables() -> None:
     assert set(TABLES) == {
         "ref.data_sources", "ref.exchanges", "ref.instruments", "ref.symbol_mappings",
         "ref.watchlists", "ref.watchlist_members", "ref.source_priority",
-        "ref.corporate_actions",
+        "ref.corporate_actions", "ref.instrument_identifiers", "ref.instrument_relations",
+        "ref.symbol_history", "ref.listing_periods", "ref.derivative_contracts",
+        "ref.registry_events",
         "raw.payloads",
-        "md.quotes", "md.bars", "md.bar_revisions",
+        "md.quotes", "md.bars", "md.bar_revisions", "md.trades", "md.order_book_snapshots",
         "fund.filings", "fund.financial_facts",
         "macro.series", "macro.observations",
         "dq.provider_status", "dq.events", "dq.cross_validations", "dq.quality_scores",
@@ -83,7 +87,11 @@ def test_all_timestamps_are_timezone_aware() -> None:
 def test_instrument_and_source_columns_are_foreign_keys() -> None:
     for table in TABLES.values():
         for col in table.c:
-            if col.name == "instrument_id" and table.fullname != "ref.instruments":
+            # registry_events keeps instrument_id without FK so the audit trail survives deletes.
+            if col.name == "instrument_id" and table.fullname not in (
+                "ref.instruments",
+                "ref.registry_events",
+            ):
                 targets = {fk.column.table.fullname for fk in col.foreign_keys}
                 assert targets == {"ref.instruments"}, f"{table.fullname}.instrument_id"
             if col.name in ("source", "selected_source"):
@@ -127,16 +135,17 @@ def test_identifier_lengths_and_uniqueness() -> None:
 
 
 def test_migration_trigger_lists_cover_metadata() -> None:
-    m = _load_migration("0001")
+    m1, m3 = _load_migration("0001"), _load_migration("0003")
     with_updated_at = {name for name, t in TABLES.items() if "updated_at" in t.c}
-    assert set(m.UPDATED_AT) == with_updated_at
-    assert set(m.APPEND_ONLY) == {
-        "raw.payloads", "md.bar_revisions",
+    assert set(m1.UPDATED_AT) | set(m3.UPDATED_AT) == with_updated_at
+    assert not set(m1.UPDATED_AT) & set(m3.UPDATED_AT)
+    assert set(m1.APPEND_ONLY) | set(m3.APPEND_ONLY) == {
+        "raw.payloads", "md.bar_revisions", "ref.registry_events",
         "dq.provider_status", "dq.events", "dq.cross_validations", "dq.quality_scores",
     }  # fmt: skip
-    assert set(m.SCHEMAS) == set(SCHEMAS)
+    assert set(m1.SCHEMAS) == set(SCHEMAS)
     bar_values = set(TABLES["md.bar_revisions"].c.keys()) & set(TABLES["md.bars"].c.keys())
-    assert set(m.BAR_VALUE_COLUMNS) <= bar_values
+    assert set(m1.BAR_VALUE_COLUMNS) <= bar_values
 
 
 def test_seed_priorities_reference_seeded_sources() -> None:
