@@ -43,3 +43,22 @@ def test_providers_do_not_import_each_other() -> None:
         others = {f"pqp.market_data.providers.{m}" for m in vendor_modules - {path.stem}}
         bad = _imports(path) & others
         assert not bad, f"{path.name} imports other providers {bad}"
+
+
+def test_calendar_library_only_used_by_calendar_package() -> None:
+    calendar_pkg = SRC / "calendar"
+    for path in SRC.rglob("*.py"):
+        if calendar_pkg in path.parents:
+            continue
+        bad = {
+            m
+            for m in _imports(path)
+            if m.split(".")[0] in {"pandas_market_calendars", "exchange_calendars"}
+        }
+        assert not bad, f"{path.relative_to(SRC)} must use pqp.calendar instead of {bad}"
+
+
+def test_storage_does_not_depend_on_market_data() -> None:
+    for path in (SRC / "storage").rglob("*.py"):
+        bad = {m for m in _imports(path) if m.startswith(("pqp.market_data", "pqp.cli"))}
+        assert not bad, f"{path.relative_to(SRC)} imports {bad}"

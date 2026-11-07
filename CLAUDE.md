@@ -8,7 +8,7 @@
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| Phase 2 | Market Data Engine（数据接入层） | 进行中 |
+| Phase 2 | Market Data Engine（数据接入层） | 进行中：Step 0 ✅ Step 1 ✅（PostgreSQL / 迁移 / Exchange Calendar） |
 | 后续 | Factor Engine / Risk Engine / Backtesting Engine / Portfolio Optimization / Market Regime Detection / 前端 | 未开始，**禁止提前开发** |
 
 当前阶段内的步骤（Step 0 ~ 9）每完成一步必须：运行测试 → 全部通过 → 汇报 → 等待确认后再进入下一步。
@@ -79,7 +79,11 @@ providers.<vendor> → providers.base → core
 ### 4.3 Exchange Calendar
 - 统一封装在 `pqp.calendar`，其它模块不得直接调用 pandas_market_calendars。
 - 必须正确处理：常规交易时段、盘前（04:00–09:30 ET）/ 盘后（16:00–20:00 ET）、夏令时切换、节假日、提前收盘（如感恩节次日 13:00 收盘）。
-- 对外接口返回 UTC 时间；提供 `session_of(ts) → PRE / REGULAR / POST / CLOSED`、`is_trading_day`、`expected_bar_timestamps(interval, start, end)`（供缺失检测使用）。
+- 对外接口返回 UTC 时间；提供 `session_of(ts) → PRE / REGULAR / POST / CLOSED`、`is_trading_day`、`expected_bar_starts(interval, start, end, extended)`（供缺失检测使用）、`next_open` / `previous_close`、`period_bar_start`。
+- **K 线时间戳约定（所有 Provider 必须遵守）**：
+  - 分钟/小时线以**起始时间**标记；含盘前盘后时，每个时段（PRE/REGULAR/POST）各自从时段起点对齐，常规时段的 K 线总是对齐 09:30 ET（如 1h：09:30、10:30…15:30），时段最后一根可能不足一个周期。
+  - 日线 `bar_start_ts` = 该交易日常规开盘时间（UTC）；周线/月线 = 该 ISO 周/自然月首个交易日的常规开盘时间。
+  - 供应商自身的时间标签原样保存在 `source_ts`，转换后的标准时间写入 `bar_start_ts`。
 
 ### 4.4 原始数据与标准化数据分离（分层）
 数据库按 schema 分层：
@@ -95,6 +99,14 @@ providers.<vendor> → providers.base → core
 | `curated` | 按优先级与质量选优后的"最佳值"视图/表，供下游引擎使用 | 可重算，记录选自哪个源 |
 
 标准化记录通过 `raw_ref_id` 指回其原始记录，保证可以从 raw 重新生成 md/fund/macro。
+
+数据库层强制（触发器，迁移 0001）：
+- `raw.payloads`、`md.bar_revisions`、`dq.*`：UPDATE / DELETE / TRUNCATE 一律报错（append-only）。
+- `md.bars` 的价格/成交量/`is_final` 变化时，旧值自动归档到 `md.bar_revisions`，`revision` +1。
+- 所有含 `updated_at` 的表由触发器维护 `updated_at`；新增此类表时必须加入迁移中的触发器列表（有单元测试校验）。
+- 数据库**不拒绝异常价格**（负价、bid > ask 等照常入库），由 `quality` 模块标记，避免静默丢数据。
+- 枚举以 `VARCHAR + CHECK` 存储（扩展只需新迁移改 CHECK），Python 侧定义在 `pqp.core.enums`，**已有枚举值禁止改名**。
+- `md.bars` 主键：`(instrument_id, source, interval, adjustment, bar_start_ts)`；`adjustment = NONE` 为原始未复权价格。
 
 ### 4.5 数据可追溯性
 所有行情与财务记录必须包含：
@@ -124,7 +136,7 @@ providers.<vendor> → providers.base → core
 - **复权**：bars 存原始未复权价格；拆股/分红等公司行为单独存 `ref.corporate_actions`，复权价格在查询或 curated 层计算。
 - **幸存者偏差**：标的退市不删除，保留 `delisted_at` 与历史数据。
 - 后续引擎各自使用独立 schema（`factor`、`risk`、`backtest`、`portfolio`、`regime`），只读消费 `curated`/`md`/`fund`/`macro`，不回写数据层。
-- K 线主键统一为 `(instrument_id, source, interval, bar_start_ts)`，周期采用统一枚举。
+- K 线主键统一为 `(instrument_id, source, interval, adjustment, bar_start_ts)`，周期采用统一枚举 `Interval`（1m/5m/15m/1h/1d/1w/1mo）。
 
 ## 5. 数据质量检测（必须）
 缺失检测（结合交易日历）、重复检测、异常价格检测（跳变、非正价格、bid > ask、OHLC 不自洽）、时间戳检测（未来时间、乱序、非交易时段）、数据延迟检测、多源价格交叉验证。检测结果写入 `dq` schema，不静默丢弃数据。
@@ -133,17 +145,29 @@ providers.<vendor> → providers.base → core
 - 使用标准库 `logging`，统一在 `pqp.core.logging` 配置；关键事件（连接、断线、重连、权限失败、质量异常）必须记录，包含数据源与标的。
 - 自定义异常位于 `pqp.core.errors`；凭证缺失抛出 `MissingCredentialsError`，消息中给出需要配置的环境变量名。
 
-## 7. 常用命令
+## 7. 数据库与迁移
+
+- 本机 PostgreSQL 16（Homebrew，`brew services start|stop postgresql@16`），只监听 127.0.0.1。
+- 数据库：`pqp`（正式）与 `pqp_test`（集成测试专用），角色 `pqp`（非超级用户），会话时区固定 UTC。
+- 迁移只用 Alembic：`uv run alembic upgrade head`。修改模型后用 `uv run alembic revision --autogenerate -m "..."` 生成，人工审核后提交；`uv run alembic check` 必须无差异。
+- **已应用到 `pqp` 的迁移文件禁止修改**，只能新增迁移。
+- 约束/索引名不得超过 63 字符（PostgreSQL 会静默截断，有单元测试校验）。
+- 集成测试只连接 `TEST_DATABASE_URL`，库名必须以 `_test` 结尾且不等于 `DATABASE_URL`，否则拒绝运行；测试数据使用 `ZZTEST*` 前缀与 `internal` 数据源，并在事务内回滚。
+
+## 8. 常用命令
 
 ```bash
 uv sync --all-extras              # 安装依赖
 uv run pytest                     # 全部测试（integration 缺凭证会 skip）
 uv run pytest tests/unit          # 仅单元测试
+uv run pytest -m integration      # 仅集成测试（需要 TEST_DATABASE_URL）
+uv run alembic upgrade head       # 迁移正式库
+uv run alembic check              # 校验模型与数据库一致
 uv run ruff check . && uv run ruff format --check .
 uv run mypy src
 ```
 
-## 8. 代码风格
+## 9. 代码风格
 - ruff 格式化与检查，行宽 100；mypy 严格模式检查 `src/`。
 - 公共接口写类型注解；代码与注释使用英文，文档可用中文。
 - 不写与周边风格不一致的过度注释。

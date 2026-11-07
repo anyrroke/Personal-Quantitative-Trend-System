@@ -33,6 +33,7 @@ dev = [
     "pytest-cov>=6.0",
     "ruff>=0.15",
     "mypy>=1.15",
+    "pandas-stubs>=3.0",
 ]
 
 [build-system]
@@ -67,3 +68,7 @@ python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["pandas_market_calendars", "pandas_market_calendars.*"]
+ignore_missing_imports = true

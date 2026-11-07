@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
 
     database_url: SecretStr | None = None
+    # Separate database for integration tests; they refuse to run against DATABASE_URL.
+    test_database_url: SecretStr | None = None
 
     longport_app_key: SecretStr | None = None
     longport_app_secret: SecretStr | None = None
