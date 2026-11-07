@@ -1,0 +1,69 @@
+[project]
+name = "pqp"
+version = "0.1.0"
+description = "PersonalQuantPlatform - Market Data Engine (Phase 2)"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+dependencies = [
+    "pandas>=3.0",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "psycopg[binary]>=3.2",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.4",
+    "pandas-market-calendars>=5.0",
+    "httpx>=0.27",
+    "tenacity>=9.0",
+    "typer>=0.12",
+    "rich>=13.7",
+]
+
+# Vendor SDKs are optional: a missing SDK only disables that provider.
+[project.optional-dependencies]
+longbridge = ["longport>=4.0"]
+yfinance = ["yfinance>=1.0"]
+ibkr = ["ib-async>=2.0"]
+
+[project.scripts]
+mdata = "pqp.cli.main:app"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "pytest-cov>=6.0",
+    "ruff>=0.15",
+    "mypy>=1.15",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pqp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --strict-config"
+markers = [
+    "integration: hits real external APIs or databases; skipped when credentials are missing",
+]
+filterwarnings = ["error::pytest.PytestUnraisableExceptionWarning"]
+
+[tool.coverage.run]
+source = ["src/pqp"]
+branch = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "DTZ", "SIM", "RUF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
