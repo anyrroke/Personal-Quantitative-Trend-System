@@ -10,13 +10,48 @@
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
-| Phase 2 | Market Data Engine（数据接入层） | 进行中：Step 0 ✅ Step 1 ✅（PostgreSQL / 迁移 / Exchange Calendar）Step 2B 待验收（统一数据模型 / Instrument Registry / 24 标的） |
-| 后续 | Factor Engine / Risk Engine / Backtesting Engine / Portfolio Optimization / Market Regime Detection | 未开始，**禁止提前开发** |
+| Phase 2 | 数据基础：PostgreSQL / 迁移 / Exchange Calendar / 统一数据模型 / Instrument Registry / 24 标的 | ✅ 完成（提交 af9cd57） |
+| Phase 3 | Market Data Infrastructure（多数据源采集、质量、运行架构） | 3A ✅；3B（yfinance 历史行情）✅；3B-R 审计 ✅；3B-R1 ✅；3B-R1.1/R1.2/R1.2.1 已审核；3B-F1 正式库检查已审核；3B-F2-1 阻塞项整改待验收（迁移 0004 仍为提案）；3C、3D 代码阶段已有条件通过 ChatGPT 审查（只用模拟数据，真实接口未授权、未连接，没有持久化）。当前状态以 `docs/project/project-status.md` 为准。设计文档：`docs/architecture/market-data-infrastructure.md` |
+| 后续 | Factor Engine / Risk Engine / Backtesting Engine / Portfolio Optimization / Market Regime Detection | 未开始，**禁止提前开发**（只有下文 P1 Factor Library、Phase 5 量化智能引擎、Phase 6 估值引擎和 Phase 7 回测引擎四项纯计算例外；Phase 5 已正式 PASS；Phase 6 的 P1 整改等待第二轮复审；Phase 7 已交付、等待复审） |
 | 后续 | Web 平台：FastAPI 后端 + React/TypeScript 响应式前端 + WebSocket + 认证 | 未开始，**禁止提前开发** |
 | 后续 | 云端部署（容器化、HTTPS、生产配置） | 未开始，**禁止提前开发部署代码** |
 | 后续 | 实盘交易 | 未开始；须满足 10.5 的独立授权与风险确认 |
 
-当前阶段内的步骤（Step 0 ~ 9）每完成一步必须：运行测试 → 全部通过 → 汇报 → 等待确认后再进入下一步。
+**有限例外（P1 Factor Library，用户 2026-11-14 批准）**：上表"Factor Engine 禁止提前开发"中，只放开**纯计算型 Factor Library**（位置 `src/pqp/factors/`）：Momentum Score、Entry Safety Score、多周期因子计算、纯计算且不持久化的评分逻辑，以及对应的单元测试、集成测试（只用 `pqp_test`）和合成测试数据。
+- Factor Library **不负责**：数据库读写（输入由调用方传入的标准化行情序列，只依赖 `pqp.core` 与纯计算的 `pqp.calendar`，不 import `pqp.storage`、SQLAlchemy、供应商 SDK，不发网络请求）、任何持久化、正式交易、风险引擎、回测、Web UI、云端部署。
+- 评分公式必须先经审核批准才能编码。
+- Risk Engine、Backtesting Engine、Portfolio Optimization、Market Regime Detection、Web 平台、云端部署、实盘交易的原有禁令**继续有效**。
+
+**有限例外（Phase 5 量化智能引擎，依据用户 2026-11-21《Phase 5 量化智能引擎继续开发指令》）**：在上面 P1 例外的基础上，再放开**纯计算型**的 `src/pqp/intelligence/` 包，内容包括：多周期形态分析、市场环境（Market Regime）**分析与分类**、机会识别、信号可信度和信号失效跟踪，以及因子目录和参数验证。
+- 只依赖标准库、`pqp.core`、`pqp.calendar` 和 `pqp.factors`。不读写数据库，不访问网络，不写文件，不持久化，不导入任何 Provider 或券商适配器（有架构测试保证）。
+- 输出只是**供人工决策的分析结果和信号数据**，绝不下单、撤单、换汇、修改账户，也不会通过任何 Broker Adapter 触发交易（Automated Opportunity Detection, Human Trading Decision, No Automated Execution）。
+- 依据用户 2026-11-21《Phase 5 补充要求：市场与个股风险提前预警》，还包括**市场与个股风险预警**：大盘风险评分、个股风险评分、风险的提前识别与已确认分开评分、R0–R4 风险等级、新闻与事件分析、风险传导路径图、预警提醒记录，以及历史回放验证。这些只是研究和提示，**不是 Phase 8 的 Risk Engine**：不做仓位计算，不设止损，不执行任何操作。组合风险评分要等组合模块可用后才能接入（DEFERRED）。Risk Engine（组合风控、仓位和止损管理）、Backtesting Engine、Portfolio Optimization、Web 平台、云端部署和实盘交易的禁令继续有效。
+- 所有参数仍然是 UNVALIDATED，没有经过历史回测。在通过回测验证之前，信号一律标为未经验证（UNVERIFIED_SIGNAL）。
+- 本例外条款（审计问题 E-10）已在 ChatGPT 的 Phase 5 独立审查中被接受（2026-11-21）。接受范围仅限上述内容，不因此开放 Phase 8 的组合风险、仓位管理、止损、自动交易或数据库操作。
+
+**有限例外（Phase 6 估值与泡沫识别，依据用户 2026-11-21《Phase 6 Valuation & Bubble Detection 开发指令》）**：放开**纯计算型**的 `src/pqp/valuation/` 包：估值数据契约和时点校验、DCF、相对估值、Bull/Base/Bear 情景、安全边际、泡沫与高估识别、估值质量和置信度。
+- 只依赖标准库和 `pqp.core`（P2 的 PIT 数据通过结构化适配器接入，不导入 storage、market_data、Provider、券商或网络模块；有架构测试保证）。不读写数据库，不写文件，不持久化。
+- 估值结果只是研究信息，不是买卖指令；与 Momentum Score、Entry Safety Score 相互独立；不接入真实新闻源、SEC/FRED 真实接口或付费估值数据源。
+- 所有阈值都是 UNVALIDATED；E-19（宏观时点语义）未解决，不得声称完成真实历史 Point-in-Time 估值验证。
+- Backtesting Engine（Phase 7）、Portfolio / Risk Engine（Phase 8）、Web 平台、云端部署和实盘交易的禁令继续有效。
+
+**有限例外（Phase 7 回测与策略验证，依据用户 2026-11-22《Phase 7 Backtesting & Strategy Validation 开发指令》）**：放开**纯计算型**的 `src/pqp/backtest/` 包：时点历史数据契约和查询、幸存者偏差标记、配置化策略、回测引擎、指标、交易成本模拟、Walk-forward、样本外检验、稳健性检验、基准比较和结果复现记录。
+- 只依赖标准库、`pqp.core` 和 `pqp.calendar`。不读写数据库，不访问网络，不写文件，不持久化，不导入 Provider、券商、`pqp.valuation` 或 storage（有架构测试保证）。
+- **只模拟历史成交和成本，绝不执行真实交易**，不连接券商，不修改账户。
+- Phase 6 的估值信号在 Phase 6 通过独立复审之前，只能以 UNVERIFIED 状态接入，默认 DISABLED；Phase 7 的时点标准不因兼容 Phase 6 而降低。
+- Portfolio / Risk Engine（Phase 8）、Web 平台、云端部署和实盘交易的禁令继续有效。
+
+（历史规则，已被下文 2026-11-21 起的开发节奏取代：当前阶段内的步骤（Step 0 ~ 9）每完成一步必须：运行测试 → 全部通过 → 汇报 → 等待确认后再进入下一步。）
+
+**项目文档入口（2026-11-21 起，新会话先读）**：
+1. `docs/project/project-status.md`：当前各阶段的真实状态（以它为准；上表只保留历史阶段）。
+2. `docs/project/project-roadmap.md`：全项目路线图 Phase 1–10，以及与上表历史编号（Phase 2、3A、3B、F2、P1、R-1、P2……）的对照。路线图编号不替换历史编号，审计记录仍在 `docs/audits/<历史编号>/`。
+3. `docs/project/issue-register.md`：全项目未关闭的问题和技术债。
+4. 当前阶段最新的审计目录（目前是 `docs/audits/phase-7/`；Phase 6 在 `docs/audits/phase-6/` 和 `docs/audits/phase-6-review-remediation/`；Phase 5 在 `docs/audits/phase-5/` 和 `docs/audits/phase-5-review-remediation/`）。
+
+历史阶段与路线图的对照（补记，状态详见 project-status.md）：P1 Factor Library 和 R-1 Scanner 属于路线图 Phase 5（部分），都已验收；P2 SEC EDGAR + FRED（R1、F-1、R2、R3）属于路线图 Phase 4，已基于交付报告有条件通过审查，正式验收等待中。Phase 3C 和 3D 的代码阶段都已有条件通过审查；路线图 Phase 5 的量化智能引擎在 3 项 P1 整改通过 ChatGPT 第二轮独立复审后**正式 PASS**（2026-11-21，E-10 已接受）。路线图 Phase 6（估值与泡沫识别）第一轮复审要求 P1 整改，V-15、V-16 已整改，**第二轮独立复审尚未完成，Phase 6 不是正式 PASS**。用户于 2026-11-22 决定允许 Phase 7（回测与策略验证）独立开发；**Phase 7 已交付，等待 ChatGPT 独立复审**（`docs/audits/phase-7/`），复审通过前不开始 Phase 8。路线图把某项功能列为后续 Phase，不等于已经授权开发：上表的"禁止提前开发"和第 1 节的硬性规则继续有效。
+
+**开发节奏（2026-11-21 起）**：一个阶段内的模块连续开发、Claude 自测，整个阶段完成后提交一份完整交付包，由 ChatGPT 集中独立审查，通过后再进入下一个阶段。**每个 Phase 完成后做独立测试和审查；全部 Phase 完成后再做综合测试；阶段内的小步骤不需要每一步都等待用户确认。**问题分级：P0 只停止受影响的操作；P1 在当前阶段内修复；P2 登记到 issue-register 后继续开发。正式库迁移之前，必须先完成离线 age 私钥验证、加密备份验证、完整恢复演练、测试库升级和降级演练，并获得用户单独授权。
 
 ## 1. 硬性规则（不可违反）
 
@@ -83,11 +118,16 @@ deploy/              # 容器与部署配置
 
 ## 4. 架构要求
 
-### 4.1 模块化与可替换数据源
-- 每个数据源是 `providers/<vendor>.py` 中的一个类，实现一个或多个能力接口：`QuoteStreamProvider`、`HistoryProvider`、`FundamentalsProvider`、`MacroProvider`、`FilingsProvider`。
-- Provider 通过注册表（registry）按名称发现与实例化，业务代码按"能力"请求 Provider，而不是按供应商名。
-- Provider 只负责：取数 → 保存原始响应 → 转换为统一模型。不做选优、不做跨源逻辑。
-- 数据源必需的第三方 SDK 作为 optional extras 安装，缺失时该 Provider 报告"不可用"，不影响其它模块。
+### 4.1 模块化与可替换数据源（详见 `docs/architecture/market-data-infrastructure.md`）
+- 每个数据源是 `providers/<vendor>.py` 中的一个适配器类，继承 `Provider` 并实现一个或多个能力接口：`QuoteSnapshotProvider`、`QuoteStreamProvider`、`HistoricalBarsProvider`、`CorporateActionsProvider`、`FundamentalsProvider`、`FinancialStatementsProvider`、`FilingsProvider`、`MacroDataProvider`。
+- 适配器在 `ProviderDescriptor` 中声明能力（资产类型、周期、延迟、历史深度、所需凭证字段名）；声明与实现的接口不一致会在类定义时报错。声明只是主张，`verify()` 必须真实调用 API 才能报告 OK。
+- 适配器输入是已解析的 `SymbolRef`（不访问数据库/注册表），输出 `FetchResult`：记录与其原始响应（`RawEnvelope`）成批绑定，保证血缘；所有供应商错误转换为 `providers/errors.py` 中的统一错误（含是否可重试）。
+- 适配器不得在模块导入时 import 供应商 SDK（在方法内懒加载）；未启用的适配器不会被导入。
+- 业务代码通过 `ProviderRegistry.candidates(capability, asset_type, interval)` 按能力找源，通过 `priority.resolve_sources` 排序；**不得按供应商名硬编码**。`providers/` 以外只能 import 契约模块（base / registry / errors / config），有架构测试校验。
+- 运行参数在 `config/providers.yaml`（开关、限流、日配额是否持久、重试、超时），不含任何秘钥；所有外部供应商在其适配器实现并实测前保持 disabled。
+- 每个适配器必须通过 `tests/contracts/provider_contract.py` 的契约检查。
+- **价格口径必须如实标注**：供应商给的是拆股调整价就存 `SPLIT`，不得标为 `NONE`；做不到的口径请求直接 `NotSupportedError`。
+- 普通测试不得联网：外部数据源一律用 `tests/fakes/` 中的替身；真实接口测试放 `tests/live/`，只在 `pytest --live` 时运行（默认 deselect，不是 skip），每阶段验收时单独运行并报告。
 
 ### 4.2 Instrument Registry（`pqp.instruments`，迁移 0003）
 - **身份**：`instrument_id` 是唯一身份，永不复用、永不修改；所有业务表只通过它关联标的，**不使用任何 symbol 作为外键**。
@@ -177,6 +217,25 @@ deploy/              # 容器与部署配置
 - K 线主键统一为 `(instrument_id, source, interval, adjustment, bar_start_ts)`，周期采用统一枚举 `Interval`（1m/5m/15m/1h/1d/1w/1mo）。
 
 ## 5. 数据质量检测（必须）
+
+### 5.1 规则版本与准入（Phase 3B-R1）
+- 质量规则只能以**新版本**形式变更（`pqp.market_data.quality.rules`，当前 `bars-v2`）；每条 dq 事件和评分都记录 `rule_version`，旧事件永不覆盖。
+- 复权行（SPLIT_DIVIDEND）的状态只能从同一根主 K 线**继承**（`quality.adjusted`）：无主 K 线 → UNCHECKED，主 K 线 VALID 时还须通过复权系数与除息日检查；**禁止批量直接设为 VALID**。
+- 供应商重发已完成 K 线且价格不变、成交量归零或下降 >90% → `volume_regression` 事件 + SUSPECT；md 保留供应商最新值，旧值在 `md.bar_revisions`。
+- **策略与回测只能通过 `pqp.market_data.access.load_bars` 取数**：正式信号/回测只用 ADMITTED / ADMITTED_REVIEWED；SUSPECT 需带证据的人工复核才可放行，不得直接改状态；每次取数产生数据清单（manifest）。
+- 对正式库的审计、演练一律使用只读连接（`create_db_engine(read_only=True)` 或 `PGOPTIONS='-c default_transaction_read_only=on'`）；批量回算须先只读演练、快照，并获得书面批准。
+- 迁移在获批前只能以提案形式放在 `docs/migrations/<rev>/`，不得放入 `alembic/versions/`。
+- 所有写 `md.bars` 质量列的流程（采集、维护回算、回滚）必须在事务开头获取同一把事务级顾问锁 `MD_BARS_WRITE_LOCK`（`pqp.storage.locks`）；维护任务用 try-lock 立即失败，采集等待（有超时）或跳过，不得绕过。
+- 历史状态回算只能通过 `apply_adjusted_statuses`（必须给出全部预期数量、操作人、理由；事务内快照 + SHA-256 + 逐批行数校验 + 回算后零变更复核）；回滚只能通过 `rollback_adjusted_statuses`（校验快照 SHA-256/行数/唯一性/一一匹配，恢复原 `updated_at`）。
+- `CONFIRMED_REAL` 复核只能由 `pqp_reviewer` 角色成员以本人登录写入，并附带类型化证据；`pqp` / `pqp_app` 不得成为该角色成员。
+- 迁移 0004 落地后，数据库层也会强制写锁：`md.bars` 的语句级触发器在本事务未持有 `MD_BARS_WRITE_LOCK` 时拒绝任何写入（测试夹具直接写 `md.bars` 前也必须先 `pg_advisory_xact_lock(7301000001)`）。
+- 每个写 `md.bars` 的函数都必须在第一次写入前调用 `assert_xact_lock_held`（`tests/unit/test_md_bars_write_paths.py` 扫描全部源码，新增写入入口不加锁检查会直接失败）。
+- 采集因写锁被跳过（SKIPPED）时：写事务整体回滚，之后用独立事务写一条 `dq.events`（`details.kind = skipped_write_lock`），下次运行重新采集。
+- 数据库角色（迁移 0004 落地后生效，矩阵在 `pqp.storage.privileges`）：`pqp` 为 owner，只用于迁移和经批准的维护；应用运行账号为 `pqp_app`（最小权限）；新增表必须同时加入权限矩阵（有测试校验）。
+- 规则集生命周期单向（未启用 → 启用 → 停用），停用不可恢复；规则一经使用（dq 事件/评分引用），迁移 0004 拒绝降级。
+- 提案迁移的新表可以先写 ORM 模型，但必须标记 `info={"pending_revision": "<rev>"}`；`alembic/env.py` 只在该版本出现在 `alembic/versions/` 后才比较这些表。
+
+
 缺失检测（结合交易日历）、重复检测、异常价格检测（跳变、非正价格、bid > ask、OHLC 不自洽）、时间戳检测（未来时间、乱序、非交易时段）、数据延迟检测、多源价格交叉验证。检测结果写入 `dq` schema，不静默丢弃数据。
 
 ## 6. 日志与异常
@@ -187,10 +246,14 @@ deploy/              # 容器与部署配置
 
 - 本机 PostgreSQL 16（Homebrew，`brew services start|stop postgresql@16`），只监听 127.0.0.1。
 - 数据库：`pqp`（正式）与 `pqp_test`（集成测试专用），角色 `pqp`（非超级用户），会话时区固定 UTC。
-- 迁移只用 Alembic：`uv run alembic upgrade head`；测试库用 `uv run alembic -x db=test ...`。**禁止在命令行、shell 变量或日志中出现数据库 URL/密码**（会被回显）。修改模型后用 `uv run alembic revision --autogenerate -m "..."` 生成，人工审核后提交；`uv run alembic check` 必须无差异。
+- **两条数据库连接路径**（Phase 3B-F2-1，`pqp.storage.db`）：
+  - `DATABASE_URL` → `app_engine()`：日常应用（CLI、采集、查询）只能用它；每个新连接都会校验登录角色必须是 `APP_DB_ROLE`（默认 `pqp_app`），且不是超级用户、不是数据库/schema/对象 owner 或其成员、没有 CREATEROLE/CREATEDB/BYPASSRLS/REPLICATION、没有 SET ROLE，否则拒绝连接。唯一例外：`APP_ENV=test` 且库名以 `_test` 结尾（集成测试以测试库 owner 运行 CLI），超级用户在任何情况下都拒绝。
+  - `MIGRATION_DATABASE_URL` → `owner_engine()`：只用于 Alembic 和经批准的维护（adjusted-apply / adjusted-rollback）；拒绝运行时角色，且必须是 `md.bars` 的 owner。维护函数本身也会再次检查 owner。
+  - `create_db_engine(url)` 是不带校验的底层函数，没有默认 URL，只能在 `pqp.storage.db` 内使用（有静态测试）。
+- 迁移只用 Alembic：`uv run alembic upgrade head`（使用 `MIGRATION_DATABASE_URL`，不再读取 `DATABASE_URL`）；测试库用 `uv run alembic -x db=test ...`。**禁止在命令行、shell 变量或日志中出现数据库 URL/密码**（会被回显）。修改模型后用 `uv run alembic revision --autogenerate -m "..."` 生成，人工审核后提交；`uv run alembic check` 必须无差异。
 - **已应用到 `pqp` 的迁移文件禁止修改**，只能新增迁移。
 - 约束/索引名不得超过 63 字符（PostgreSQL 会静默截断，有单元测试校验）。
-- 集成测试只连接 `TEST_DATABASE_URL`，库名必须以 `_test` 结尾且不等于 `DATABASE_URL`，否则拒绝运行；测试数据使用 `ZZTEST*` 前缀与 `internal` 数据源，并在事务内回滚。
+- 集成测试只连接 `TEST_DATABASE_URL`，库名必须以 `_test` 结尾且不等于 `DATABASE_URL` / `MIGRATION_DATABASE_URL`，否则拒绝运行；测试创建的数据库角色一律使用 `zz_` 开头的专用名称，已存在则拒绝运行，绝不创建、修改或删除正式角色（`pqp`、`pqp_app`、`pqp_reviewer`）；测试数据使用 `ZZTEST*` 前缀与 `internal` 数据源，并在事务内回滚。
 
 ## 8. 常用命令
 
@@ -199,6 +262,7 @@ uv sync --all-extras              # 安装依赖
 uv run pytest                     # 全部测试（integration 缺凭证会 skip）
 uv run pytest tests/unit          # 仅单元测试
 uv run pytest -m integration      # 仅集成测试（需要 TEST_DATABASE_URL）
+uv run pytest tests/live --live   # 真实外部 API（只读）
 uv run alembic upgrade head       # 迁移正式库
 uv run alembic check              # 校验模型与数据库一致
 uv run alembic -x db=test upgrade head   # 测试库（URL 取自 TEST_DATABASE_URL）
@@ -206,6 +270,9 @@ uv run mdata seed config/watchlist.seed.yaml [--dry-run]   # 导入/校验初始
 uv run mdata instruments list|show|add|rename|delist|relist|delete
 uv run mdata mappings add|close|verify
 uv run mdata watchlist show [--history]|add|remove
+uv run mdata providers status|verify <code>
+uv run mdata history fetch [-i 1d ...] [--full] [--symbol X] ; mdata history show SYMBOL
+uv run mdata quality report
 uv run ruff check . && uv run ruff format --check .
 uv run mypy src
 ```

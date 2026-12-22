@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import Connection, Engine, make_url, text
+from sqlalchemy import Connection, Engine, create_engine, make_url, text
 from sqlalchemy.orm import Session
 
 from pqp.core.config import get_settings
@@ -29,6 +29,10 @@ def _test_db_url() -> str:
         url
     ):
         pytest.fail("refusing to run: TEST_DATABASE_URL equals DATABASE_URL")
+    if settings.migration_database_url and make_url(
+        settings.migration_database_url.get_secret_value()
+    ) == make_url(url):
+        pytest.fail("refusing to run: TEST_DATABASE_URL equals MIGRATION_DATABASE_URL")
     return url
 
 
@@ -83,3 +87,27 @@ def session(conn: Connection) -> Iterator[Session]:
         yield s
     finally:
         s.close()
+
+
+@pytest.fixture(scope="session")
+def su_engine() -> Iterator[Engine]:
+    s = get_settings()
+    if s.test_superuser_url is None:
+        pytest.skip("set TEST_SUPERUSER_URL to run role-permission tests")
+    url = s.test_superuser_url.get_secret_value()
+    if not (make_url(url).database or "").endswith("_test"):
+        pytest.fail("TEST_SUPERUSER_URL must point at a *_test database")
+    engine = create_engine(url, connect_args={"options": "-c timezone=UTC"})
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def su(su_engine: Engine) -> Iterator[Connection]:
+    """Superuser connection in a transaction that is ALWAYS rolled back."""
+    with su_engine.connect() as c:
+        tx = c.begin()
+        try:
+            yield c
+        finally:
+            tx.rollback()

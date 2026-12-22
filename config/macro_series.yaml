@@ -1,0 +1,30 @@
+# FRED series catalog for P2 (configuration, not code).
+# Every ID below was checked on its public FRED page on 2026-11-14 (title, units, frequency,
+# seasonal adjustment) - evidence: docs/audits/p2-sec-fred/evidence/source-verification.md.
+# verification: documentation = page checked; api_verified only after FredProvider.verify()/
+# fetch_series_info() succeeds with a real FRED_API_KEY (not yet done).
+series:
+  - {id: FEDFUNDS, name: federal_funds_rate, frequency: M, units: Percent, sa: NSA, verification: documentation}
+  - {id: DGS2, name: treasury_2y, frequency: D, units: Percent, sa: NSA, verification: documentation}
+  - {id: DGS10, name: treasury_10y, frequency: D, units: Percent, sa: NSA, verification: documentation}
+  - {id: T10Y2Y, name: spread_10y_2y, frequency: D, units: Percent, sa: NSA, verification: documentation}
+  - {id: CPIAUCSL, name: cpi, frequency: M, units: "Index 1982-1984=100", sa: SA, verification: documentation}
+  - {id: CPILFESL, name: core_cpi, frequency: M, units: "Index 1982-1984=100", sa: SA, verification: documentation}
+  - {id: PCEPI, name: pce_price_index, frequency: M, units: "Index 2017=100", sa: SA, verification: documentation}
+  - {id: PCEPILFE, name: core_pce_price_index, frequency: M, units: "Index 2017=100", sa: SA, verification: documentation}
+  - {id: UNRATE, name: unemployment_rate, frequency: M, units: Percent, sa: SA, verification: documentation}
+  - {id: PAYEMS, name: nonfarm_payrolls, frequency: M, units: "Thousands of Persons", sa: SA, verification: documentation}
+  - {id: ICSA, name: initial_jobless_claims, frequency: W, units: Number, sa: SA, verification: documentation}
+  - {id: GDP, name: gdp_nominal, frequency: Q, units: "Billions of Dollars", sa: SAAR, verification: documentation}
+  - {id: GDPC1, name: gdp_real, frequency: Q, units: "Billions of Chained 2017 Dollars", sa: SAAR, verification: documentation}
+  - {id: INDPRO, name: industrial_production, frequency: M, units: "Index 2017=100", sa: SA, verification: documentation}
+  - {id: UMCSENT, name: consumer_sentiment, frequency: M, units: "Index 1966:Q1=100", sa: NSA, verification: documentation}
+  # R9 (2026-12-19): regime / liquidity inputs; values fetched with the real FRED API on 2026-12-19
+  # (evidence: docs/audits/phase-r9-local-research-terminal/evidence/real-api/fred_regime_series.txt).
+  # Units / frequency as stated on the FRED series pages (documentation); DTWEXBGS is the Fed's
+  # broad trade-weighted dollar index - a DOLLAR PROXY, not ICE DXY.
+  - {id: VIXCLS, name: cboe_vix_close, frequency: D, units: Index, sa: NSA, verification: api_verified}
+  - {id: DTWEXBGS, name: dollar_broad_index_proxy_for_dxy, frequency: D, units: "Index Jan 2006=100", sa: NSA, verification: api_verified}
+  - {id: BAMLH0A0HYM2, name: high_yield_oas, frequency: D, units: Percent, sa: NSA, verification: api_verified}
+  - {id: WALCL, name: fed_total_assets, frequency: W, units: "Millions of U.S. Dollars", sa: NSA, verification: api_verified}
+  - {id: M2SL, name: m2_money_stock, frequency: M, units: "Billions of Dollars", sa: SA, verification: api_verified}

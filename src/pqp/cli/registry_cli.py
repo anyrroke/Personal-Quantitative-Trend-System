@@ -17,7 +17,7 @@ from pqp.core.errors import PQPError
 from pqp.core.models import Instrument, InstrumentSpec, MappingSpec
 from pqp.instruments import InstrumentRegistry, import_seed, load_seed
 from pqp.instruments.seed import summarize
-from pqp.storage import create_db_engine, session_factory, session_scope
+from pqp.storage import app_engine, session_factory, session_scope
 
 # Full-width tables when piped / logged so nothing is truncated.
 console = Console() if sys.stdout.isatty() else Console(width=200)
@@ -31,7 +31,7 @@ ActorOpt = Annotated[str, typer.Option(help="Recorded in ref.registry_events")]
 
 @contextmanager
 def _registry(actor: str = "cli") -> Iterator[InstrumentRegistry]:
-    engine = create_db_engine()
+    engine = app_engine()
     try:
         with session_scope(session_factory(engine)) as session:
             yield InstrumentRegistry(session, actor=actor)
@@ -305,7 +305,7 @@ def seed(
     actor: ActorOpt = "seed",
 ) -> None:
     """Import a watchlist seed YAML (idempotent; rolls back on any conflict)."""
-    engine = create_db_engine()
+    engine = app_engine()
     session: Session = session_factory(engine)()
     try:
         report = import_seed(InstrumentRegistry(session, actor=actor), load_seed(path))

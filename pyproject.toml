@@ -17,6 +17,10 @@ dependencies = [
     "typer>=0.12",
     "rich>=13.7",
     "pyyaml>=6.0",
+    "fastapi>=0.165.1",
+    "uvicorn[standard]>=0.55.0",
+    "argon2-cffi>=25.1.0",
+    "bcrypt>=5.1.0",
 ]
 
 # Vendor SDKs are optional: a missing SDK only disables that provider.
@@ -49,11 +53,14 @@ packages = ["src/pqp"]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers --strict-config"
 markers = [
-    "integration: hits real external APIs or databases; skipped when credentials are missing",
+    "integration: needs the PostgreSQL test database (TEST_DATABASE_URL)",
+    "live: calls real external APIs; deselected unless pytest --live",
+    "ephemeral_pg: starts a throw-away local PostgreSQL cluster (initdb, Unix socket only; never pqp / pqp_test)",
 ]
 filterwarnings = [
     "error::pytest.PytestUnraisableExceptionWarning",
     "error::sqlalchemy.exc.SADeprecationWarning",
+    "error::sqlalchemy.exc.SAWarning",
 ]
 
 [tool.coverage.run]
@@ -64,6 +71,8 @@ branch = true
 line-length = 100
 target-version = "py311"
 src = ["src", "tests"]
+# audit evidence is kept byte-for-byte as it was run (never reformatted)
+extend-exclude = ["docs/audits"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "DTZ", "SIM", "RUF"]
@@ -75,5 +84,5 @@ plugins = ["pydantic.mypy"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["pandas_market_calendars", "pandas_market_calendars.*"]
+module = ["pandas_market_calendars", "pandas_market_calendars.*", "yfinance", "yfinance.*"]
 ignore_missing_imports = true

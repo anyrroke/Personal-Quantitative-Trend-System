@@ -1,6 +1,7 @@
 """Vendor-neutral domain models. Nothing here knows about any data vendor or the database."""
 
-from pqp.core.models.base import DomainModel, SourcedRecord, UtcDatetime
+from pqp.core.models.base import DomainModel, SourcedData, SourcedRecord, UtcDatetime
+from pqp.core.models.fundamentals import Filing, FinancialFact, FundamentalMetric, MacroObservation
 from pqp.core.models.instruments import (
     Instrument,
     InstrumentIdentifier,
@@ -20,14 +21,19 @@ __all__ = [
     "BookLevel",
     "CorporateAction",
     "DomainModel",
+    "Filing",
+    "FinancialFact",
+    "FundamentalMetric",
     "Instrument",
     "InstrumentIdentifier",
     "InstrumentRelation",
     "InstrumentSpec",
     "ListingPeriod",
+    "MacroObservation",
     "MappingSpec",
     "OrderBook",
     "Quote",
+    "SourcedData",
     "SourcedRecord",
     "SymbolChange",
     "SymbolMapping",

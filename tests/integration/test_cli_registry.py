@@ -33,6 +33,9 @@ def cli_on_test_db(test_db_url: str) -> Iterator[None]:
     rebuild()
     mp = pytest.MonkeyPatch()
     mp.setenv("DATABASE_URL", test_db_url)
+    # the CLI runs as the *_test owner: only allowed with APP_ENV=test on a *_test database
+    mp.setenv("APP_ENV", "test")
+    mp.setenv("MIGRATION_DATABASE_URL", test_db_url)
     get_settings.cache_clear()
     yield
     mp.undo()

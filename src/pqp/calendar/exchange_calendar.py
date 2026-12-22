@@ -43,6 +43,9 @@ class ExchangeCalendar:
         market_times = set(self._cal.market_times)
         self._has_pre = "pre" in market_times
         self._has_post = "post" in market_times
+        # Intraday breaks (e.g. Tokyo / Hong Kong lunch) are NOT modelled by this class: callers
+        # that need exact intraday sessions must refuse such calendars.
+        self.has_breaks = "break_start" in market_times
         self._sessions_by_year: dict[int, dict[date, TradingSession]] = {}
 
     def __repr__(self) -> str:

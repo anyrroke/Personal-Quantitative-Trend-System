@@ -466,3 +466,139 @@ instruments:
       ibkr: {symbol: IWM, sec_type: STK, verification: unverified}
     relations:
       - {type: TRACKS, target: RUT, target_asset_type: INDEX}
+  # ---- R10-3 regime inputs, applied 2026-12-22 on user approval (append-only: ids 25..33) ----
+  - symbol: VIX
+    name: "Cboe Volatility Index"
+    asset_type: INDEX
+    market: US
+    exchange: null
+    currency: USD
+    attributes:
+      tradable: false
+      has_financial_statements: false
+      value_unit: INDEX_POINTS
+      calculated_by: Cboe
+    mappings:
+      yfinance: {symbol: "^VIX", verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: ".VIX.US", verification: unknown}
+      ibkr: {symbol: VIX, sec_type: IND, exchange: CBOE, verification: unverified}
+  - symbol: XLK
+    name: "Technology Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLK, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLK.US", verification: unverified}
+      ibkr: {symbol: XLK, sec_type: STK, verification: unverified}
+  - symbol: XLF
+    name: "Financial Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLF, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLF.US", verification: unverified}
+      ibkr: {symbol: XLF, sec_type: STK, verification: unverified}
+  - symbol: XLE
+    name: "Energy Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLE, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLE.US", verification: unverified}
+      ibkr: {symbol: XLE, sec_type: STK, verification: unverified}
+  - symbol: XLU
+    name: "Utilities Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLU, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLU.US", verification: unverified}
+      ibkr: {symbol: XLU, sec_type: STK, verification: unverified}
+  - symbol: XLP
+    name: "Consumer Staples Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLP, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLP.US", verification: unverified}
+      ibkr: {symbol: XLP, sec_type: STK, verification: unverified}
+  - symbol: XLY
+    name: "Consumer Discretionary Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLY, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLY.US", verification: unverified}
+      ibkr: {symbol: XLY, sec_type: STK, verification: unverified}
+  - symbol: XLV
+    name: "Health Care Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLV, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLV.US", verification: unverified}
+      ibkr: {symbol: XLV, sec_type: STK, verification: unverified}
+  - symbol: XLI
+    name: "Industrial Select Sector SPDR Fund"
+    asset_type: ETF
+    market: US
+    exchange: ARCX
+    currency: USD
+    attributes:
+      tradable: true
+      has_financial_statements: false
+      value_unit: PRICE
+      sector_etf: true
+    mappings:
+      yfinance: {symbol: XLI, verification: verified, verified_on: 2026-12-19}
+      longbridge: {symbol: "XLI.US", verification: unverified}
+      ibkr: {symbol: XLI, sec_type: STK, verification: unverified}

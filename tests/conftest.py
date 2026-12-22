@@ -15,3 +15,19 @@ def clean_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[None]
     get_settings.cache_clear()
     yield
     get_settings.cache_clear()
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption("--live", action="store_true", help="run tests that call real external APIs")
+
+
+def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
+    """Live tests are deselected (not skipped) unless --live is given; they are a separate,
+    explicitly-run verification step."""
+    if config.getoption("--live"):
+        return
+    keep = [i for i in items if "live" not in i.keywords]
+    deselected = [i for i in items if "live" in i.keywords]
+    if deselected:
+        config.hook.pytest_deselected(items=deselected)
+        items[:] = keep

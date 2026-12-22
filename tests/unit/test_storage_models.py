@@ -14,6 +14,10 @@ from pqp.storage.models import SCHEMAS, Base
 
 ROOT = Path(__file__).resolve().parents[2]
 TABLES: dict[str, Table] = dict(Base.metadata.tables)
+PENDING_0004 = {
+    "dq.reviews", "dq.rule_sets", "dq.admission_manifests", "dq.maintenance_runs",
+    "dq.status_snapshot_rows",
+}  # fmt: skip
 TRACE_COLUMNS = {
     "source",
     "source_ts",
@@ -65,7 +69,19 @@ def test_expected_core_tables() -> None:
         "macro.series", "macro.observations",
         "dq.provider_status", "dq.events", "dq.cross_validations", "dq.quality_scores",
         "curated.bars", "curated.latest_quotes",
-    }  # fmt: skip
+    } | PENDING_0004  # fmt: skip
+
+
+def test_pending_tables_are_marked_and_appended_by_0004() -> None:
+    """Models of the 0004 proposal carry pending_revision (alembic/env.py filter) and their
+    append-only / immutability triggers are in the proposal SQL."""
+    marked = {n for n, t in TABLES.items() if t.info.get("pending_revision") == "0004"}
+    assert marked == PENDING_0004
+    up = (ROOT / "docs/migrations/0004/upgrade.sql").read_text()
+    for name in PENDING_0004 - {"dq.rule_sets"}:
+        assert f"BEFORE UPDATE OR DELETE ON {name}" in up and f"BEFORE TRUNCATE ON {name}" in up
+    assert "BEFORE UPDATE OR DELETE ON dq.rule_sets" in up
+    assert "BEFORE TRUNCATE ON dq.rule_sets" in up
 
 
 @pytest.mark.parametrize("name", sorted(TRACEABLE))
@@ -136,7 +152,10 @@ def test_identifier_lengths_and_uniqueness() -> None:
 
 def test_migration_trigger_lists_cover_metadata() -> None:
     m1, m3 = _load_migration("0001"), _load_migration("0003")
-    with_updated_at = {name for name, t in TABLES.items() if "updated_at" in t.c}
+    # dq.status_snapshot_rows.updated_at is a copied snapshot value, not a maintained column
+    with_updated_at = {
+        name for name, t in TABLES.items() if "updated_at" in t.c and name not in PENDING_0004
+    }
     assert set(m1.UPDATED_AT) | set(m3.UPDATED_AT) == with_updated_at
     assert not set(m1.UPDATED_AT) & set(m3.UPDATED_AT)
     assert set(m1.APPEND_ONLY) | set(m3.APPEND_ONLY) == {

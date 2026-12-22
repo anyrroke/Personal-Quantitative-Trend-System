@@ -1,4 +1,6 @@
-"""The approved 24-instrument seed (config/watchlist.seed.yaml) - structure only, no DB."""
+"""The approved 33-instrument seed: 24 + R10-3 regime inputs (applied 2026-12-22).
+
+(config/watchlist.seed.yaml) - structure only, no DB."""
 
 from collections import Counter
 from pathlib import Path
@@ -15,14 +17,16 @@ STOCKS = {
     "MU", "NVDA", "AMD", "MRVL", "WDC", "MRNA", "BRK.B",
     "AAPL", "MSFT", "GOOGL", "AMZN", "META", "TSLA",
 }  # fmt: skip
-ETFS = {"SMH", "SPY", "QQQ", "DIA", "IWM"}
-INDICES = {"SPX", "NDX", "COMP", "DJI", "RUT", "SOX"}
+ETFS = {"SMH", "SPY", "QQQ", "DIA", "IWM", "XLK", "XLF", "XLE", "XLU", "XLP", "XLY", "XLV", "XLI"}
+INDICES = {"SPX", "NDX", "COMP", "DJI", "RUT", "SOX", "VIX"}
 YFINANCE = {
     "MU": "MU", "NVDA": "NVDA", "AMD": "AMD", "MRVL": "MRVL", "WDC": "WDC", "MRNA": "MRNA",
     "BRK.B": "BRK-B", "AAPL": "AAPL", "MSFT": "MSFT", "GOOGL": "GOOGL", "AMZN": "AMZN",
     "META": "META", "TSLA": "TSLA",
     "SPX": "^GSPC", "NDX": "^NDX", "COMP": "^IXIC", "DJI": "^DJI", "RUT": "^RUT", "SOX": "^SOX",
     "SMH": "SMH", "SPY": "SPY", "QQQ": "QQQ", "DIA": "DIA", "IWM": "IWM",
+    "VIX": "^VIX", "XLK": "XLK", "XLF": "XLF", "XLE": "XLE", "XLU": "XLU", "XLP": "XLP",
+    "XLY": "XLY", "XLV": "XLV", "XLI": "XLI",
 }  # fmt: skip
 
 
@@ -31,7 +35,7 @@ def seed() -> SeedFile:
     return load_seed(SEED)
 
 
-def test_exactly_the_approved_24(seed: SeedFile) -> None:
+def test_exactly_the_approved_33(seed: SeedFile) -> None:
     by_type: dict[AssetType, set[str]] = {}
     for i in seed.instruments:
         by_type.setdefault(i.asset_type, set()).add(i.symbol)
@@ -53,7 +57,7 @@ def test_only_yfinance_is_marked_verified(seed: SeedFile) -> None:
         for source, m in i.mappings.items()
         if m.verification is VerificationStatus.VERIFIED
     )
-    assert verified == {"yfinance": 24}
+    assert verified == {"yfinance": 33}
     for i in seed.instruments:
         for ident in i.identifiers:
             assert ident.verification is not VerificationStatus.VERIFIED
@@ -68,7 +72,8 @@ def test_indices_have_no_exchange_and_no_fundamentals(seed: SeedFile) -> None:
             assert i.attributes.value_unit is ValueUnit.INDEX_POINTS
             assert i.identifiers == []  # no SEC CIK for an index
             assert i.mappings["longbridge"].verification is VerificationStatus.UNKNOWN
-            assert i.mappings["alpha_vantage"].symbol is None
+            if "alpha_vantage" in i.mappings:  # VIX (R10-3) carries no Alpha Vantage mapping
+                assert i.mappings["alpha_vantage"].symbol is None
 
 
 def test_etf_index_links(seed: SeedFile) -> None:

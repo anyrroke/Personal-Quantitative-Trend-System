@@ -27,3 +27,6 @@ data/
 .DS_Store
 .idea/
 .vscode/
+
+# audit evidence stays local (user, 2026-12-22): contains local usernames and paths
+docs/audits/

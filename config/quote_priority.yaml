@@ -1,0 +1,9 @@
+# Live quote source priority for curated (best-value) selection (configuration, not code).
+# Only a tie-breaker AFTER feed type, vendor event time and provider health (see
+# pqp.market_data.priority.live_quotes); 1 = preferred. Sources not listed rank last.
+# Mirrors the ref.source_priority shape (data_category QUOTE); the database table is not
+# read by the local runtime (the production database is not accessed).
+quote_priority:
+  - {source: longbridge, priority: 1}
+  - {source: ibkr, priority: 2}
+  - {source: yahoo_market, priority: 3}

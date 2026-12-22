@@ -1,0 +1,230 @@
+# ruff: noqa: E501 - long SQL literals
+"""Real Alembic upgrade/downgrade of the 0004 DRAFT on the *_test database.
+
+The draft is loaded from a temporary versions directory (copies of 0001-0003 + the draft),
+never from alembic/versions/. The test database is always restored to the real head (0003).
+"""
+
+import shutil
+from collections.abc import Iterator
+from pathlib import Path
+
+import psycopg
+import pytest
+from alembic import command
+from alembic.config import Config
+from sqlalchemy import Engine, inspect, text
+
+from pqp.storage import create_db_engine
+from tests.integration.conftest import ROOT, alembic_config, reset_database
+
+pytestmark = pytest.mark.integration
+
+
+@pytest.fixture
+def draft_config(test_db_url: str, tmp_path: Path) -> Iterator[tuple[Config, Engine]]:
+    versions = tmp_path / "versions"
+    versions.mkdir()
+    for path in (ROOT / "alembic" / "versions").glob("000*.py"):
+        shutil.copy(path, versions / path.name)
+    shutil.copy(
+        ROOT / "docs/migrations/0004/0004_reviews_rules_admission.py.draft",
+        versions / "0004_reviews_rules_admission.py",
+    )
+    cfg = alembic_config(test_db_url)
+    cfg.set_main_option("version_locations", str(versions))
+    engine = create_db_engine(test_db_url)
+    reset_database(engine)
+    command.upgrade(cfg, "0003")
+    try:
+        yield cfg, engine
+    finally:
+        reset_database(engine)  # back to a clean real head, whatever happened
+        command.upgrade(alembic_config(test_db_url), "head")
+        engine.dispose()
+
+
+def version(engine: Engine) -> str:
+    with engine.connect() as c:
+        return str(c.execute(text("SELECT version_num FROM public.alembic_version")).scalar_one())
+
+
+def dq_tables(engine: Engine) -> set[str]:
+    return set(inspect(engine).get_table_names(schema="dq"))
+
+
+NEW = {"reviews", "rule_sets", "admission_manifests", "maintenance_runs", "status_snapshot_rows"}
+
+
+def test_alembic_upgrade_downgrade_upgrade(draft_config: tuple[Config, Engine]) -> None:
+    cfg, engine = draft_config
+    command.upgrade(cfg, "0004")
+    assert version(engine) == "0004" and dq_tables(engine) >= NEW
+    assert "v_bar_admission" in inspect(engine).get_view_names(schema="curated")
+    with engine.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM dq.rule_sets")).scalar_one() == 2
+    command.downgrade(cfg, "0003")
+    assert version(engine) == "0003" and not NEW & dq_tables(engine)
+    command.upgrade(cfg, "0004")
+    assert version(engine) == "0004"
+
+
+def test_alembic_downgrade_refused_with_data_is_atomic(draft_config: tuple[Config, Engine]) -> None:
+    cfg, engine = draft_config
+    command.upgrade(cfg, "0004")
+    with engine.begin() as c:
+        c.execute(
+            text(
+                "INSERT INTO ref.instruments (canonical_symbol, market, asset_type, currency, value_unit, "
+                "is_tradable, has_financial_statements) VALUES ('ZZMIG', 'US', 'STOCK', 'USD', 'PRICE', true, true)"
+            )
+        )
+        c.execute(
+            text(
+                "INSERT INTO dq.reviews (instrument_id, source, interval, adjustment, bar_from, bar_to, decision) "
+                "SELECT instrument_id, 'yfinance', '1d', 'SPLIT', now(), now(), 'NEEDS_SECOND_SOURCE' "
+                "FROM ref.instruments WHERE canonical_symbol = 'ZZMIG'"
+            )
+        )
+    with pytest.raises(psycopg.Error, match=r"downgrade 0004 refused: dq\.reviews contains data"):
+        command.downgrade(cfg, "0003")
+    # transactional: nothing dropped, version unchanged, review still there
+    assert version(engine) == "0004" and dq_tables(engine) >= NEW
+    with engine.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM dq.reviews")).scalar_one() == 1
+
+
+def test_alembic_upgrade_failure_leaves_no_trace(draft_config: tuple[Config, Engine]) -> None:
+    """A failing upgrade (simulated by a pre-existing object) rolls back completely."""
+    cfg, engine = draft_config
+    with engine.begin() as c:
+        c.execute(text("CREATE TABLE dq.maintenance_runs (x int)"))  # collides with 0004
+    with pytest.raises(psycopg.Error, match="already exists"):
+        command.upgrade(cfg, "0004")
+    assert version(engine) == "0003"
+    assert dq_tables(engine) & NEW == {"maintenance_runs"}  # only the pre-existing stub
+    with engine.begin() as c:
+        c.execute(text("DROP TABLE dq.maintenance_runs"))
+
+
+def test_orm_models_match_draft_alembic_check(draft_config: tuple[Config, Engine]) -> None:
+    """With the draft revision available and applied, the five ORM models must match the
+    0004 SQL exactly (types, nullability, defaults, PK, FK, indexes): `alembic check` clean."""
+    cfg, engine = draft_config
+    from alembic.util.exc import CommandError
+
+    with pytest.raises(CommandError, match="not up to date"):
+        command.check(cfg)  # 0004 exists but is not applied: check must not pass silently
+    command.upgrade(cfg, "0004")
+    command.check(cfg)  # raises AutogenerateDiffsDetected on any difference
+    command.downgrade(cfg, "0003")
+    command.check(alembic_config(str(engine.url.render_as_string(hide_password=False))))
+
+
+@pytest.mark.parametrize(("ddl", "expect"), [
+    ("DROP INDEX dq.ix_reviews_series", "ix_reviews_series"),
+    ("DROP INDEX dq.uq_rule_sets_one_active", "uq_rule_sets_one_active"),
+    ("ALTER TABLE dq.status_snapshot_rows DROP CONSTRAINT fk_status_snapshot_rows_source_data_sources", "data_sources"),
+    ("ALTER TABLE dq.rule_sets ALTER COLUMN kind TYPE varchar(16)", "kind"),
+    ("ALTER TABLE dq.maintenance_runs ALTER COLUMN snapshot_rows TYPE integer", "snapshot_rows"),
+    ("ALTER TABLE dq.admission_manifests ALTER COLUMN run_ref SET NOT NULL", "run_ref"),
+    ("ALTER TABLE dq.maintenance_runs ALTER COLUMN db_user DROP DEFAULT", "db_user"),
+])  # fmt: skip
+def test_alembic_check_detects_pending_model_drift(
+    draft_config: tuple[Config, Engine], ddl: str, expect: str
+) -> None:
+    """Sanity: the pending filter does not hide real differences once the revision exists."""
+    from alembic.util.exc import AutogenerateDiffsDetected
+
+    cfg, engine = draft_config
+    command.upgrade(cfg, "0004")
+    with engine.begin() as c:
+        c.execute(text(ddl))
+    with pytest.raises(AutogenerateDiffsDetected, match=expect):
+        command.check(cfg)
+
+
+@pytest.mark.parametrize(("sql", "match"), [
+    ("INSERT INTO dq.events (check_type, severity, message, details) VALUES ('PRICE_ANOMALY', 'WARNING', 't', '{\"rule_version\": \"bars-v2\"}')",
+     "dq.events reference rule versions"),
+    ("UPDATE dq.rule_sets SET retired_at = now() WHERE version = 'bars-v2'", "history or lifecycle changed"),
+])  # fmt: skip
+def test_alembic_downgrade_refused_once_rules_used(
+    draft_config: tuple[Config, Engine], sql: str, match: str
+) -> None:
+    cfg, engine = draft_config
+    command.upgrade(cfg, "0004")
+    with engine.begin() as c:
+        c.execute(text(sql))
+    with pytest.raises(psycopg.Error, match=match):
+        command.downgrade(cfg, "0003")
+    assert version(engine) == "0004" and dq_tables(engine) >= NEW
+    with engine.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM dq.rule_sets")).scalar_one() == 2
+
+
+# ---- bounded lock waits (Phase 3B-F2-1) -------------------------------------------------------
+
+OBJECTS_SQL = (
+    "SELECT (SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+    "        WHERE (n.nspname, c.relname) IN (('dq','reviews'), ('dq','rule_sets'), ('dq','admission_manifests'), "
+    "        ('dq','maintenance_runs'), ('dq','status_snapshot_rows'), ('curated','v_bar_admission'))), "
+    "(SELECT count(*) FROM pg_proc WHERE proname IN ('pqp_validate_review', 'pqp_rule_set_immutable', "
+    "        'pqp_require_bars_write_lock')), "
+    "(SELECT count(*) FROM pg_trigger WHERE tgname = 'trg_05_require_write_lock')"
+)
+
+
+def objects(engine: Engine) -> tuple[int, int, int]:
+    with engine.connect() as c:
+        row = c.execute(text(OBJECTS_SQL)).one()
+    return (int(row[0]), int(row[1]), int(row[2]))
+
+
+def test_upgrade_lock_timeout_rolls_back_everything(draft_config: tuple[Config, Engine]) -> None:
+    """A writer holding md.bars (ROW EXCLUSIVE) blocks CREATE TRIGGER; after 10 s the upgrade
+    fails with 55P03 and nothing created before that point survives."""
+    import time
+
+    cfg, engine = draft_config
+    assert objects(engine) == (0, 0, 0)
+    with engine.connect() as holder:
+        holder.begin()
+        holder.execute(text("LOCK TABLE md.bars IN ROW EXCLUSIVE MODE"))  # a concurrent writer
+        t0 = time.monotonic()
+        with pytest.raises(psycopg.errors.LockNotAvailable, match="lock timeout"):
+            command.upgrade(cfg, "0004")
+        waited = time.monotonic() - t0
+        holder.rollback()
+    assert 9.5 <= waited < 20, waited  # bounded by the 10 s lock_timeout, not unbounded
+    assert version(engine) == "0003"
+    assert objects(engine) == (0, 0, 0)  # tables / view / functions / trigger: all rolled back
+    with engine.connect() as c:
+        assert c.execute(text("SELECT to_regclass('dq.reviews')")).scalar_one() is None
+        assert c.execute(text("SHOW lock_timeout")).scalar_one() == "0"  # SET LOCAL did not leak
+    command.upgrade(cfg, "0004")  # once the lock is free the same migration succeeds
+    assert version(engine) == "0004" and objects(engine) == (6, 3, 1)
+
+
+def test_downgrade_lock_timeout_rolls_back_everything(draft_config: tuple[Config, Engine]) -> None:
+    """A reader of the admission view blocks DROP VIEW; after 10 s the downgrade fails and
+    every 0004 object is still in place."""
+    import time
+
+    cfg, engine = draft_config
+    command.upgrade(cfg, "0004")
+    assert objects(engine) == (6, 3, 1)
+    with engine.connect() as holder:
+        holder.begin()
+        holder.execute(text("SELECT * FROM curated.v_bar_admission LIMIT 0"))  # holds ACCESS SHARE
+        t0 = time.monotonic()
+        with pytest.raises(psycopg.errors.LockNotAvailable, match="lock timeout"):
+            command.downgrade(cfg, "0003")
+        waited = time.monotonic() - t0
+        holder.rollback()
+    assert 9.5 <= waited < 20, waited
+    assert version(engine) == "0004" and objects(engine) == (6, 3, 1)
+    with engine.connect() as c:
+        assert c.execute(text("SELECT count(*) FROM dq.rule_sets")).scalar_one() == 2
+    command.downgrade(cfg, "0003")
+    assert version(engine) == "0003" and objects(engine) == (0, 0, 0)

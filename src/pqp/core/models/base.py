@@ -19,15 +19,14 @@ class DomainModel(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class SourcedRecord(DomainModel):
-    """A normalized record from one data source (layer `md` / `fund` / `macro`).
+class SourcedData(DomainModel):
+    """A normalized record from one data source (layers `md` / `fund` / `macro`).
 
     Layers: raw (vendor bytes, raw.payloads) -> normalized (these models, one row per
     source) -> curated (best value across sources). Normalized records point back to their
     raw payload via raw_ref_id and never hold cross-source decisions.
     """
 
-    instrument_id: int
     source: SourceCode
     source_ts: UtcDatetime
     received_at: UtcDatetime
@@ -36,3 +35,9 @@ class SourcedRecord(DomainModel):
     @property
     def latency(self) -> timedelta:
         return self.received_at - self.source_ts
+
+
+class SourcedRecord(SourcedData):
+    """Normalized record about one registered instrument."""
+
+    instrument_id: int

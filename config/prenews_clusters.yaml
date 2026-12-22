@@ -1,0 +1,11 @@
+# MI-5B event clusters (configuration, not code). Kalshi series are watched read-only; related
+# assets must exist in the seed watch list to be scored (missing ones are reported, not faked).
+# category feeds the Level 3 severity rule (config.high_severity_categories).
+clusters:
+  - event_key: "NVDA:CEO_LEADERSHIP"
+    entity: "NVIDIA"
+    aliases: ["NVIDIA", "Nvidia", "Jensen Huang", "NVDA"]
+    category: LEADERSHIP
+    subject: NVDA
+    related: [SMH, SOX, AMD, AVGO, TSM, QQQ]
+    kalshi_series: [KXNVDACEO, KXJENSENOUT, KXNVDACEOHIRE, KXNVDACEODATE, KXBOARDNVDA]

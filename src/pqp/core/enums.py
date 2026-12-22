@@ -200,3 +200,38 @@ class RegistryAction(StrEnum):
     UNLINK = "UNLINK"
     WATCH = "WATCH"
     UNWATCH = "UNWATCH"
+
+
+class Purpose(StrEnum):
+    SIGNAL = "SIGNAL"  # formal strategy signals (and later live trading)
+    BACKTEST = "BACKTEST"  # official backtest results
+    RESEARCH = "RESEARCH"  # exploratory work; may opt into quarantined data
+    INTRADAY_RESEARCH = "INTRADAY_RESEARCH"  # research that may use forming (non-final) bars
+    DISPLAY = "DISPLAY"  # dashboards; everything, with badges
+
+
+class Admission(StrEnum):
+    ADMITTED = "ADMITTED"
+    ADMITTED_REVIEWED = "ADMITTED_REVIEWED"
+    QUARANTINED = "QUARANTINED"
+    PROVISIONAL = "PROVISIONAL"
+    REJECTED = "REJECTED"
+
+
+class ReviewDecision(StrEnum):
+    CONFIRMED_REAL = "CONFIRMED_REAL"
+    CONFIRMED_ERROR = "CONFIRMED_ERROR"
+    NEEDS_SECOND_SOURCE = "NEEDS_SECOND_SOURCE"
+
+
+class EvidenceType(StrEnum):
+    SECOND_SOURCE = "SECOND_SOURCE"
+    REGULATORY_FILING = "REGULATORY_FILING"
+    PRESS_RELEASE = "PRESS_RELEASE"
+    VENDOR_CORRECTION = "VENDOR_CORRECTION"
+    MANUAL_NOTE = "MANUAL_NOTE"
+
+
+class MaintenanceOperation(StrEnum):
+    APPLY_ADJUSTED_STATUS = "APPLY_ADJUSTED_STATUS"
+    ROLLBACK_ADJUSTED_STATUS = "ROLLBACK_ADJUSTED_STATUS"

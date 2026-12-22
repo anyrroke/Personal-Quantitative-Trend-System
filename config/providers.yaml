@@ -1,0 +1,88 @@
+# Provider operational configuration (Phase 3A design). No secrets here: credentials are
+# environment variables named in each adapter's ProviderDescriptor.
+#
+# enabled   - operator switch. Every provider starts disabled; it is enabled in the phase
+#             that builds its adapter, after Provider.verify() succeeds against the real API.
+# adapter   - "module:Class", imported lazily so a missing SDK disables only that provider.
+# rate_limits.persistent - quota windows that must survive process restarts (daily plans);
+#             counters are stored in the database (planned migration 0004, ops schema).
+# limit_basis - documented: from vendor docs, NOT yet observed by us; assumed: no published
+#             limit, conservative self-imposed value. Everything is re-checked in 3B-3D.
+
+defaults:
+  retry: {max_attempts: 4, base_delay_s: 1.0, max_delay_s: 60.0, jitter: true}
+  timeouts: {connect_s: 10.0, read_s: 30.0}
+
+providers:
+  longbridge:
+    enabled: false
+    adapter: null            # Phase 3C
+    plan: account            # quote permissions depend on the account's market data level
+    limit_basis: documented
+    rate_limits:
+      - {calls: 10, per_seconds: 1}
+    notes: Primary real-time source. US real-time needs a quote entitlement; verify first.
+
+  ibkr:
+    enabled: false
+    adapter: null            # reserved; needs TWS / IB Gateway, no account configured
+    plan: account
+    limit_basis: documented
+    rate_limits:
+      - {calls: 50, per_seconds: 1}          # API messages
+      - {calls: 60, per_seconds: 600}        # historical data pacing
+    notes: Interface reserved only. No broker account or trading in Phase 3.
+
+  yfinance:
+    enabled: true            # Phase 3B
+    adapter: pqp.market_data.providers.yahoo:YahooFinanceProvider
+    plan: none               # unofficial Yahoo endpoints, no SLA
+    limit_basis: assumed
+    rate_limits:
+      - {calls: 30, per_seconds: 60}
+    retry: {max_attempts: 3, base_delay_s: 5.0, max_delay_s: 120.0, jitter: true}
+    notes: Free history / corporate actions. HTTP 429 already observed from this network.
+
+  fmp:
+    enabled: false
+    adapter: null            # Phase 3D
+    plan: free
+    limit_basis: documented
+    rate_limits:
+      - {calls: 250, per_seconds: 86400, persistent: true}
+    notes: Fundamentals, statements, corporate actions. Plan limits vary; re-check on signup.
+
+  alpha_vantage:
+    enabled: false
+    adapter: null            # Phase 3D
+    plan: free
+    limit_basis: documented
+    rate_limits:
+      - {calls: 25, per_seconds: 86400, persistent: true}
+      - {calls: 5, per_seconds: 60}
+    notes: Backup only; free quota is too small for bulk history.
+
+  sec_edgar:
+    enabled: false
+    adapter: null            # Phase 3D
+    plan: none               # public; requires a descriptive User-Agent with contact email
+    limit_basis: documented
+    rate_limits:
+      - {calls: 8, per_seconds: 1}           # SEC fair-access ceiling is 10/s
+    notes: Authoritative as-reported filings and XBRL facts (point-in-time by filing date).
+
+  fred:
+    enabled: false
+    adapter: null            # Phase 3D
+    plan: free
+    limit_basis: documented
+    rate_limits:
+      - {calls: 100, per_seconds: 60}
+    notes: Macro series with ALFRED vintages for point-in-time history.
+
+  internal:
+    enabled: true
+    adapter: null            # values computed inside the platform, no external calls
+    plan: none
+    limit_basis: assumed
+    rate_limits: []

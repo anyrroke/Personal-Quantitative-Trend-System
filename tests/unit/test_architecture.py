@@ -35,7 +35,7 @@ def test_vendor_sdks_only_in_provider_modules() -> None:
 
 def test_providers_do_not_import_each_other() -> None:
     providers = SRC / "market_data" / "providers"
-    shared = {"__init__", "base", "registry"}
+    shared = {"__init__", "base", "registry", "errors", "config"}
     vendor_modules = {p.stem for p in providers.glob("*.py")} - shared
     for path in providers.glob("*.py"):
         if path.stem in shared:
@@ -70,3 +70,25 @@ def test_core_is_storage_and_vendor_neutral() -> None:
     for path in (SRC / "core").rglob("*.py"):
         bad = {m for m in _imports(path) if m.split(".")[0] in forbidden | VENDOR_SDKS}
         assert not bad, f"{path.relative_to(SRC)} imports {bad}"
+
+
+def test_business_code_uses_only_the_provider_contract() -> None:
+    """Outside the providers package, only the contract modules may be imported - never a
+    vendor adapter module (pqp.market_data.providers.<vendor>)."""
+    providers = SRC / "market_data" / "providers"
+    contract = {
+        "pqp.market_data.providers",
+        "pqp.market_data.providers.base",
+        "pqp.market_data.providers.registry",
+        "pqp.market_data.providers.errors",
+        "pqp.market_data.providers.config",
+    }
+    for path in SRC.rglob("*.py"):
+        if providers in path.parents:
+            continue
+        bad = {
+            m
+            for m in _imports(path)
+            if m.startswith("pqp.market_data.providers") and m not in contract
+        }
+        assert not bad, f"{path.relative_to(SRC)} imports vendor adapter {bad}"

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Daily Cboe options sentiment archive. 03:30 local (UTC+4) = 18:30 New York in winter,
+     19:30 in summer: after the close and Cboe's end-of-day statistics. Tuesday-Saturday local =
+     Monday-Friday sessions. A run missed while the Mac sleeps starts when it wakes.
+     Runs a COPY outside ~/Downloads (macOS privacy protection blocks launchd there): build or
+     refresh it with scripts/cboe_archive_sync.sh, then cp this file to ~/Library/LaunchAgents/
+     and launchctl bootstrap gui/$(id -u) <that file>. Replace __HOME__ with your home folder
+     (launchd does not expand $HOME) before installing. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>com.pqp.cboe-archive</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>__HOME__/Library/Application Support/pqp-cboe-archive/run.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Weekday</key><integer>2</integer><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>3</integer><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>4</integer><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>5</integer><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+    <dict><key>Weekday</key><integer>6</integer><key>Hour</key><integer>3</integer><key>Minute</key><integer>30</integer></dict>
+  </array>
+  <key>StandardOutPath</key><string>/tmp/com.pqp.cboe-archive.out</string>
+  <key>StandardErrorPath</key><string>/tmp/com.pqp.cboe-archive.err</string>
+</dict>
+</plist>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- R10-5 TEMPLATE (not installed). Replace __REPO__ and __PQP_HOME__, then (your decision):
+     cp com.pqp.watchdog.plist ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/com.pqp.watchdog.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>com.pqp.watchdog</string>
+  <key>ProgramArguments</key><array><string>/bin/bash</string><string>__REPO__/scripts/pqp-watchdog.sh</string></array>
+  <key>EnvironmentVariables</key><dict><key>PQP_HOME</key><string>__PQP_HOME__</string></dict>
+  <key>StartInterval</key><integer>120</integer>
+  <key>StandardErrorPath</key><string>__PQP_HOME__/logs/watchdog.log</string>
+</dict></plist>

@@ -1,0 +1,86 @@
+# PersonalQuantPlatform - local Docker Compose stack (Phase 10-L). Localhost only.
+#
+#   cp deploy/compose.env.example ~/.pqp-local/compose.env      # edit; never commit
+#   ./scripts/pqp-compose-secret.sh                              # creates the DB password file
+#   PQP_MODE=docker ./scripts/pqp-start.sh                       # = docker compose up -d
+#   docker compose -f deploy/docker-compose.yml --env-file ~/.pqp-local/compose.env \
+#       run --rm app python -m pqp.ops.appdb init                # ONCE, explicitly
+#
+# Rules: ports bound to 127.0.0.1 only; no .env is mounted or copied; the application database
+# runs in its own container + named volume (never the production database `pqp`); no
+# migration runs automatically; `docker compose stop` / `down` keep the volumes (only
+# `down -v` would delete them - never used by the scripts).
+name: pqp-local
+
+services:
+  db:
+    image: postgres:16.15-bookworm
+    environment:
+      POSTGRES_USER: pqp_local
+      POSTGRES_DB: pqp_local_app
+      POSTGRES_PASSWORD_FILE: /run/secrets/pqp_db_password
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    secrets: [pqp_db_password]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pqp_local -d pqp_local_app"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+    restart: unless-stopped
+    # no `ports:` - the database is reachable only from the app container network
+    networks: [internal]
+    deploy:
+      resources:
+        limits: {cpus: "1.0", memory: 1g}
+    stop_grace_period: 30s
+
+  app:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: pqp-local-app:0.10.0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: prod
+      PQP_API_APP_DATABASE_URL_FILE: /run/secrets/pqp_app_db_url
+      PQP_API_APP_DATABASE_NAME: pqp_local_app  # must equal the database named in the URL
+      PQP_API_RETENTION_MAX_AGE_DAYS: ${PQP_RETENTION_MAX_AGE_DAYS:-180}
+      PQP_API_RETENTION_MAX_ITEMS_PER_OWNER: ${PQP_RETENTION_MAX_ITEMS:-500}
+      PQP_API_ALLOW_CONTAINER_APP_DB: "true"  # host "db" on the internal network only
+    secrets: [pqp_app_db_url]
+    ports:
+      - "127.0.0.1:${PQP_PORT:-8000}:8000"
+    volumes:
+      - backups:/backups
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    restart: unless-stopped
+    networks: [internal, host_facing]
+    deploy:
+      resources:
+        limits: {cpus: "2.0", memory: 2g}
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
+
+secrets:
+  pqp_db_password:
+    file: ${PQP_HOME:-~/.pqp-local}/secrets/db_password
+  pqp_app_db_url:
+    file: ${PQP_HOME:-~/.pqp-local}/secrets/app_db_url
+
+volumes:
+  pgdata:
+  backups:
+
+networks:
+  internal:
+    internal: true
+  host_facing: {}
