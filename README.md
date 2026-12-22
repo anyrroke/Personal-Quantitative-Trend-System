@@ -86,7 +86,33 @@ PQP_HOME=~/pqp-home ./scripts/pqp-first-run.sh --username 你的用户名
 PQP_HOME=~/pqp-home ./scripts/pqp-up.sh
 ```
 
-**5. 常用命令**：每条命令前面都要加 `PQP_HOME=~/pqp-home`。
+**5. 登录平台**
+
+1. 启动后用浏览器打开 `http://127.0.0.1:8000`，会自动进入登录页。
+2. 输入**第 3 步创建的管理员用户名和密码**，点"登录"。
+3. 登录后左侧是菜单；右上角可以切换中文 / 英文，"退出登录"按钮也在右上角。
+
+账号管理（在终端里运行，密码在终端里输入两次，不会显示，也不会保存到任何文件）：
+
+```bash
+# 新建账号（至少 12 位密码）；加 --read-only 就是只读账号
+PQP_HOME=~/pqp-home ./scripts/pqp-user.sh create --username 新用户名
+# 查看所有账号
+PQP_HOME=~/pqp-home ./scripts/pqp-user.sh list
+# 停用 / 恢复某个账号
+PQP_HOME=~/pqp-home ./scripts/pqp-user.sh disable --username 用户名
+PQP_HOME=~/pqp-home ./scripts/pqp-user.sh enable --username 用户名
+```
+
+登录常见问题：
+
+- **打不开页面**：先运行 `PQP_HOME=~/pqp-home ./scripts/pqp-status.sh`，看平台是否在运行；没运行就执行第 4 步的启动命令。
+- **密码连续输错**：15 分钟内连续输错 5 次会被暂时拒绝登录，等 15 分钟再试。
+- **忘记密码**：目前没有"重置密码"命令。用另一个管理员账号或终端新建一个账号，再把旧账号停用。
+- **多久要重新登录**：登录后最长保持 7 天；超过 7 天或点了"退出登录"就要重新登录。
+- **只能在本机登录**：平台只监听 `127.0.0.1`，同一局域网的其他电脑、手机打不开。
+
+**6. 常用命令**：每条命令前面都要加 `PQP_HOME=~/pqp-home`。
 
 | 命令 | 作用 |
 |---|---|
