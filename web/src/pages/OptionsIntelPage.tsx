@@ -10,6 +10,7 @@ import type {
   OiUnderlying,
 } from "../api/types";
 import { Panel } from "../components/Common";
+import { DeepOtmScanner } from "../components/DeepOtmScanner";
 import { ResourceView } from "../components/States";
 import { TextStatus } from "../components/StatusBadge";
 import { fmtDate, fmtNum, fmtText } from "../format";
@@ -213,7 +214,7 @@ function UnderlyingDetail({ symbol }: { symbol: string }) {
   );
 }
 
-export function OptionsIntelPage() {
+function MarketOptionsIntel() {
   const [res, reload] = useResource(
     (signal) => api.optionsIntel({ signal }),
     [],
@@ -235,8 +236,7 @@ export function OptionsIntelPage() {
   const SHORT = shortLabels();
   const QUESTIONS = questions();
   return (
-    <div className="page">
-      <h1>{tr("期权情报", "Options Intelligence")}</h1>
+    <div>
       <p className="notice notice-warn" data-testid="oi-disclaimer">
         {tr(
           "以下分数基于真实期权链、按规则计算，未经校准（UNCALIBRATED）；做市商 Gamma 只是持仓推算（POSITIONING_PROXY）；由数据商 IV 算出的希腊值属于模型计算（MODEL_COMPUTED）。不构成交易信号。",
@@ -642,6 +642,47 @@ export function OptionsIntelPage() {
           )
         }
       </ResourceView>
+    </div>
+  );
+}
+
+/** Options Intelligence: the market-wide view and the Deep OTM scanner (otm-scan-v1). */
+export function OptionsIntelPage({
+  initialTab = "market",
+}: {
+  initialTab?: "market" | "otm";
+}) {
+  const [tab, setTab] = useState<"market" | "otm">(initialTab);
+  return (
+    <div className="page">
+      <h1>{tr("期权情报", "Options Intelligence")}</h1>
+      <div
+        className="model-tabs"
+        role="tablist"
+        aria-label={tr("期权情报视图", "Options views")}
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "market"}
+          className={tab === "market" ? "tab active" : "tab"}
+          onClick={() => setTab("market")}
+          data-testid="tab-market"
+        >
+          {tr("市场期权情报", "Market options intelligence")}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "otm"}
+          className={tab === "otm" ? "tab active" : "tab"}
+          onClick={() => setTab("otm")}
+          data-testid="tab-otm"
+        >
+          {tr("深度虚值扫描器", "Deep OTM Scanner")}
+        </button>
+      </div>
+      {tab === "market" ? <MarketOptionsIntel /> : <DeepOtmScanner />}
     </div>
   );
 }

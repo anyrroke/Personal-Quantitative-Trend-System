@@ -291,3 +291,42 @@ ul.plain li, ul.evidence li { margin: 4px 0; }
 .flag-item.tone-bad { background: #fde8e8; color: #a61b1b; }
 .flag-list details { margin-top: 4px; }
 .flag-list details code.flag { margin: 2px 4px 0 0; }
+
+/* Deep OTM scanner (otm-scan-v1) */
+.model-tabs { display: flex; gap: 8px; margin: 8px 0 12px; }
+.otm-form { display: grid; gap: 8px; margin: 8px 0 12px; }
+.otm-form-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+.otm-form label { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.otm-form label.inline { flex-direction: row; align-items: center; gap: 6px; }
+.otm-form input:not([type="checkbox"]) { width: 110px; }
+.otm-form input[data-testid="otm-symbol"] { width: 160px; text-transform: uppercase; }
+.otm-range span { display: flex; align-items: center; gap: 4px; }
+.otm-range input { width: 64px !important; }
+.otm-classes { display: flex; flex-wrap: wrap; gap: 10px; border: 1px solid var(--border, #d0d7de); border-radius: 6px; padding: 4px 10px; }
+.otm-classes label { flex-direction: row !important; align-items: center; gap: 4px; }
+.otm-quick { display: flex; gap: 6px; }
+.otm-summary { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0 0 8px; }
+.otm-summary dt { color: var(--muted, #6b7280); }
+.otm-summary dd { margin: 0; }
+.otm-classes-count { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+tr.clickable { cursor: pointer; }
+tr.selected td { background: var(--row-selected, #e8f0fe); }
+.otm-detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.otm-detail-grid h3 { margin: 4px 0 6px; font-size: 14px; }
+.otm-detail-grid dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 10px; margin: 0; font-size: 13px; }
+.otm-detail-grid dt { color: var(--muted, #6b7280); }
+.otm-detail-grid dd { margin: 0; overflow-wrap: anywhere; }
+.otm-form input[type="checkbox"] { width: auto !important; height: auto; margin: 0; padding: 0; flex: none; }
+.otm-form select { width: auto; min-width: 150px; }
+.otm-form label { white-space: nowrap; }
+.otm-classes label { font-size: 13px; }
+.otm-quick button { padding: 4px 10px; font-size: 13px; background: transparent; color: var(--accent, #2563eb); border: 1px solid var(--border, #d0d7de); border-radius: 6px; cursor: pointer; }
+.otm-quick button:hover { background: var(--row-selected, #e8f0fe); }
+.otm-detail > .link-btn, .otm-detail button.link-btn { padding: 2px 10px; font-size: 13px; background: transparent; color: var(--accent, #2563eb); border: 1px solid var(--border, #d0d7de); border-radius: 6px; cursor: pointer; }
+.otm-form label { flex: 0 0 auto; }
+.otm-form select { width: auto !important; }
+.otm-form input[type="checkbox"] { min-height: 0; }
+.otm-form input:not([type="checkbox"]) { min-height: 36px; padding: 6px 8px; }
+.otm-form .otm-range input { width: 70px !important; }
+.otm-form button { min-height: 36px; }
+.otm-classes { gap: 6px 14px; align-self: stretch; }
