@@ -12,6 +12,7 @@ from pqp import __version__
 from pqp.services.backtests import BacktestService
 from pqp.services.bars import MarketDataAccess
 from pqp.services.broker_data import BrokerBackend, BrokerDataService
+from pqp.services.cta import CtaService
 from pqp.services.edge import EdgeService
 from pqp.services.events import EventPublisher, InProcessEventPublisher
 from pqp.services.factor_risk import ClosesLoader, FactorRiskService, FFLoader
@@ -220,6 +221,7 @@ class ServiceContainer:
     codes: InstrumentCodeService = field(default_factory=InstrumentCodeService)  # search by code
     broker_data: BrokerDataService = field(default_factory=BrokerDataService)  # any US symbol
     otm: OtmScanService = field(default_factory=OtmScanService)  # Deep OTM scanner (otm-scan-v1)
+    cta: CtaService = field(default_factory=CtaService)  # CTA-1 trend following (cta-v1)
 
 
 def _retention_store(repos: Repositories) -> RetentionStore:
@@ -307,4 +309,5 @@ def build_services(
         InstrumentCodeService(clock, broker_search=getattr(broker_backend, "search", None)),
         broker,
         OtmScanService(clock),
+        CtaService(clock),
     )

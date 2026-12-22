@@ -23,6 +23,7 @@ import {
 } from "./pages/LiveDataPages";
 import { MarketOverviewPage } from "./pages/MarketOverviewPage";
 import { OptionsIntelPage } from "./pages/OptionsIntelPage";
+import { CtaPage } from "./pages/CtaPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { StockResearchPage } from "./pages/StockResearchPage";
 import { StockPage } from "./pages/StockPage";
@@ -91,6 +92,13 @@ export const NAV: {
     short: "Backtest",
     labelZh: "回测",
     shortZh: "回测",
+  },
+  {
+    page: "cta",
+    label: "CTA Trend",
+    short: "CTA",
+    labelZh: "CTA 趋势",
+    shortZh: "CTA",
   },
   {
     page: "portfolio",
@@ -253,6 +261,8 @@ export function PageFor({ route }: { route: Route }) {
       return <OptionsPage />;
     case "options-intel":
       return <OptionsIntelPage />;
+    case "cta":
+      return <CtaPage />;
     case "prediction":
       return <PredictionMarketsPage />;
     case "financials":

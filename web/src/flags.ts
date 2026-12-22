@@ -11,6 +11,57 @@ export interface FlagText {
 }
 
 const EXACT: Record<string, [string, string, FlagTone]> = {
+  CTA_COLLECTING: [
+    "正在拉取行情（首次较慢）",
+    "Fetching market data (first load is slow)",
+    "info",
+  ],
+  CTA_BACKTEST_RUNNING: ["回测正在计算", "Back-test still running", "info"],
+  SIMULATED_POSITIONS_ONLY: [
+    "仅模拟仓位，不会下单",
+    "Simulated positions only; no orders",
+    "info",
+  ],
+  SOME_SYMBOLS_UNAVAILABLE: [
+    "部分股票取数失败",
+    "Some symbols could not be loaded",
+    "warn",
+  ],
+  SURVIVORSHIP_BIAS_PRESENT: [
+    "存在幸存者偏差（只含今天仍在交易的股票）",
+    "Survivorship bias present (only names still trading today)",
+    "warn",
+  ],
+  SIMULATED_COSTS: [
+    "成本、滑点、冲击为模型假设",
+    "Costs, slippage and impact are model assumptions",
+    "info",
+  ],
+  REAL_HISTORICAL_DATA: [
+    "使用真实历史行情（Yahoo 延迟）",
+    "Real historical prices (Yahoo, delayed)",
+    "info",
+  ],
+  DRAWDOWN_FROM_ONE_YEAR_SIMULATION: [
+    "回撤来自近一年模拟",
+    "Drawdown from a one-year simulation",
+    "info",
+  ],
+  EXTENDED_HOURS_AGAINST_SHORT_TERM: [
+    "盘前盘后走势与短线相反（只削弱短线）",
+    "Extended hours against the short-term view (only damps it)",
+    "warn",
+  ],
+  SHORT_TERM_AGAINST_LONG_TERM: [
+    "短线与长线方向相反",
+    "Short-term view against the long-term view",
+    "warn",
+  ],
+  ADJ_CLOSE_PARTLY_MISSING: [
+    "部分复权价缺失",
+    "Some adjusted closes missing",
+    "warn",
+  ],
   HYPOTHETICAL_PORTFOLIO: [
     "假设组合（不是真实持仓）",
     "Hypothetical portfolio (not real holdings)",
@@ -442,6 +493,10 @@ const EXACT: Record<string, [string, string, FlagTone]> = {
 
 /** "KEY:detail" flags: the key gives the subject, the detail is translated. */
 const PREFIX: Record<string, string> = {
+  TIMEFRAME_MISSING: "缺少周期",
+  NO_INTRADAY: "没有日内数据",
+  SHORT_HISTORY: "历史太短",
+  MISSING_SESSIONS: "缺少交易日",
   MOMENTUM: "价格动量",
   ENTRY_SAFETY: "入场安全",
   SECTOR_BENCHMARK: "行业基准",
@@ -541,6 +596,10 @@ function tone(code: string): FlagTone {
 }
 
 const PREFIX_EN: Record<string, string> = {
+  TIMEFRAME_MISSING: "Timeframe missing",
+  NO_INTRADAY: "No intraday data",
+  SHORT_HISTORY: "Short history",
+  MISSING_SESSIONS: "Missing sessions",
   MOMENTUM: "Momentum",
   ENTRY_SAFETY: "Entry safety",
   SECTOR_BENCHMARK: "Sector benchmark",

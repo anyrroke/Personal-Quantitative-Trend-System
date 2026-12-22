@@ -3786,6 +3786,422 @@
         ]
       }
     },
+    "/api/v1/cta/backtest": {
+      "get": {
+        "description": "Historical back-test on real daily data: the CTA ensemble vs each family alone, buy &\nhold and the SMA50/200 rule, with costs, slippage, impact and gap risk; walk-forward\nout-of-sample and parameter sensitivity.",
+        "operationId": "cta_backtest_api_v1_cta_backtest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "symbols",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 400,
+                  "pattern": "^[A-Za-z0-9.,\\-^ ]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbols"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          },
+          {
+            "in": "query",
+            "name": "walk_forward",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Walk Forward",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sensitivity",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Sensitivity",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cta Backtest",
+        "tags": [
+          "cta"
+        ]
+      }
+    },
+    "/api/v1/cta/config": {
+      "get": {
+        "description": "Parameter set (version + hash), observation pool, timeframes, back-test modes.",
+        "operationId": "cta_config_api_v1_cta_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Cta Config",
+        "tags": [
+          "cta"
+        ]
+      }
+    },
+    "/api/v1/cta/overview": {
+      "get": {
+        "description": "Trend ranking, regimes, breakout / momentum scanners and volatility monitor for the\nobservation pool (or `symbols`), filterable by sector, timeframe and direction.",
+        "operationId": "cta_overview_api_v1_cta_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "symbols",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 400,
+                  "pattern": "^[A-Za-z0-9.,\\-^ ]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbols"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sector",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 40,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sector"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timeframe",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(1d|4h|1h|30m|15m)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Timeframe"
+            }
+          },
+          {
+            "in": "query",
+            "name": "direction",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^(LONG|SHORT|NEUTRAL)$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Direction"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "trend_score",
+              "maxLength": 16,
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equity",
+            "required": false,
+            "schema": {
+              "default": 1000000.0,
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000.0,
+              "title": "Equity",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cta Overview",
+        "tags": [
+          "cta"
+        ]
+      }
+    },
+    "/api/v1/cta/portfolio": {
+      "get": {
+        "description": "Simulated CTA positions: gross / net / sector exposure, correlation, risk contribution,\nportfolio heat, volatility-target scale, drawdown and limit breaches.",
+        "operationId": "cta_portfolio_api_v1_cta_portfolio_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "symbols",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 400,
+                  "pattern": "^[A-Za-z0-9.,\\-^ ]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbols"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equity",
+            "required": false,
+            "schema": {
+              "default": 1000000.0,
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000.0,
+              "title": "Equity",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cta Portfolio",
+        "tags": [
+          "cta"
+        ]
+      }
+    },
+    "/api/v1/cta/signal/{symbol}": {
+      "get": {
+        "description": "One symbol: trend score, direction, confidence, regime, references, position size and\nthe full explanation of every strategy family and timeframe.",
+        "operationId": "cta_signal_api_v1_cta_signal__symbol__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "symbol",
+            "required": true,
+            "schema": {
+              "maxLength": 12,
+              "minLength": 1,
+              "pattern": "^\\^?[A-Za-z0-9.\\-]{1,11}$",
+              "title": "Symbol",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "equity",
+            "required": false,
+            "schema": {
+              "default": 1000000.0,
+              "exclusiveMinimum": 0,
+              "maximum": 1000000000000.0,
+              "title": "Equity",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cta Signal",
+        "tags": [
+          "cta"
+        ]
+      }
+    },
     "/api/v1/data-health": {
       "get": {
         "description": "R10-4: per series missing ratio / freshness, provider status, primary-backup sources.",

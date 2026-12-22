@@ -16,6 +16,7 @@ from pqp.api.middleware import RequestContextMiddleware, SecurityHeadersMiddlewa
 from pqp.api.routers import (
     actions,
     auth,
+    cta,
     discover,
     live,
     research,
@@ -107,6 +108,7 @@ def create_app(container: AppContainer) -> FastAPI:
     app.include_router(discover.router, prefix=PREFIX)
     app.include_router(riskmodel.router, prefix=PREFIX)
     app.include_router(stock_page.router, prefix=PREFIX)
+    app.include_router(cta.router, prefix=PREFIX)
     app.include_router(sentiment.router, prefix=PREFIX)
     app.include_router(search_codes.router, prefix=PREFIX)
     app.include_router(market_on_demand.router, prefix=PREFIX)

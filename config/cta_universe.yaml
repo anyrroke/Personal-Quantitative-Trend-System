@@ -1,0 +1,29 @@
+# CTA-1 observation pool (configuration, not code; CLAUDE.md rule 3). Read by
+# pqp.services.cta at start-up, read-only. Symbols can also be typed on the CTA page at any time
+# ("动态添加股票"); this file only sets the default pool, sectors and aliases.
+# version is recorded with every CTA response.
+version: cta-universe-v1
+symbols:
+  - {symbol: MU, sector: Semiconductors}
+  - {symbol: NVDA, sector: Semiconductors}
+  - {symbol: AMD, sector: Semiconductors}
+  - {symbol: MRVL, sector: Semiconductors}
+  - {symbol: WDC, sector: Hardware}
+  - {symbol: FFIV, sector: Software}      # "F5" in the spec = F5, Inc. (ticker FFIV)
+  - {symbol: PANW, sector: Software}
+  - {symbol: CRWD, sector: Software}
+  - {symbol: NET, sector: Software}
+  - {symbol: SNOW, sector: Software}
+  - {symbol: AMZN, sector: Consumer}
+  - {symbol: GOOGL, sector: Communication}
+  - {symbol: MSFT, sector: Software}
+  - {symbol: AAPL, sector: Hardware}
+  - {symbol: META, sector: Communication}
+  - {symbol: TSLA, sector: Consumer}
+  - {symbol: SPY, sector: Index, index: true}
+  - {symbol: QQQ, sector: Index, index: true}
+  - {symbol: SMH, sector: Index, index: true}
+  - {symbol: DIA, sector: Index, index: true}
+  - {symbol: IWM, sector: Index, index: true}
+aliases:
+  F5: FFIV

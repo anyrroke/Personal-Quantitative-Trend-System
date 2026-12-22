@@ -182,8 +182,10 @@ def test_runtime_import_loads_no_storage_provider_or_db_driver() -> None:
 
 def test_only_the_service_layer_composes_the_engines() -> None:
     """Outside the Phase 5-8 packages themselves, pqp.services is the only importer of the
-    intelligence / valuation / back-test / portfolio engines (API and auth never reach them)."""
-    phase_pkgs = ("intelligence", "valuation", "backtest", "portfolio")
+    intelligence / valuation / back-test / portfolio engines (API and auth never reach them).
+    CTA-1: `strategies` is an engine package of the same tier (it reuses the back-test cost
+    model and metrics), so it may import them and only services may import it."""
+    phase_pkgs = ("intelligence", "valuation", "backtest", "portfolio", "strategies")
     engines = tuple(f"pqp.{e}" for e in phase_pkgs)
     for path in files(SRC):
         rel = path.relative_to(SRC)
