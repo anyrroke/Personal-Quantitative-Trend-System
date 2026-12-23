@@ -1,4 +1,4 @@
-# Phase 11 需求原文（用户 2026-12-22 提出，排在 OTM、CTA-1 之后；尚未开始）
+# Phase 11 需求原文（用户 2026-12-22 提出，2026-12-23 开始开发）
 
 PQP Phase 11 — Institutional Portfolio Risk, Optimization & Strategy Coordination Engine
 一、总体开发目标

@@ -396,6 +396,23 @@ Phase 5 已正式 PASS（2026-11-21），但本轮发现并整改了 4 项 P1（
 | CTA1-F1 | P1 | FIXED 2026-12-22（`test_walk_forward_windows_never_overlap_train_and_test`） | 走步检验训练期最后一天和测试期第一天是同一天 | — |
 | CTA1-F2 | P1 | FIXED 2026-12-22（`test_runner_cache_never_mixes_strategy_modes`） | 回测缓存把综合信号复用到单族策略，"策略对比"五列完全一样 | — |
 
+## P11. 组合风险、优化与策略协同（2026-12-23，`docs/project/phase11-reports/13-open-items-and-limitations.md`）
+| ID | 级别 | 状态 | 问题 | 后续 |
+|---|---|---|---|---|
+| P11-I1 | P1（规范） | OPEN — 需要用户决定 | 组合风险的价格来自 Yahoo（`cta_live.daily`），不是 `load_bars`（同 CTA1-I1） | 正式库有数据后改用 `load_bars`，或由用户批准例外 |
+| P11-I2 | P2 | OPEN | 期权持仓行情只覆盖 OTM 扫描的合约 | 接入完整期权链 |
+| P11-I3 | P2 | OPEN（按设计） | ACTUAL 持仓由用户手工输入，不读券商账户 | 导入需另行授权 |
+| P11-I4 | P3 | OPEN | 最小方差优化 40 个资产约 5 秒（纯 Python） | 是否引入 numpy，用户决定 |
+| P11-I5 | P2 | MITIGATED 2026-12-23（`test_past_the_request_budget_the_answer_is_collecting_not_a_timeout`、`test_a_blocking_options_source_does_not_hold_the_overview`、前端 `retries by itself after a cold-start TIMEOUT`） | 冷启动时 Yahoo 提供器在事件循环里同步解析 K 线，首个请求可超过 10 秒（504）；已加专用计算线程池、6 秒请求时限、页面自动重试 | 根本修复在 `pqp.market_data.providers.yahoo`（解析移到线程），需单独批准 |
+| P11-I6 | P2 | DECIDED 2026-12-23（用户批准："只做多组合做空按 0% 处理"；`test_long_only_book_never_gets_a_short_suggestion`） | CTA 长短模式会给出负目标权重；只做多组合按 0% 处理并说明 | — |
+| P11-I7 | P3 | PARTLY DECIDED 2026-12-23（用户："风险限额就是本金的4%-5%"，确认指整个组合最多亏 5%）：`max_drawdown` 0.20 → 0.05，新增提醒线 `drawdown_warning` 0.04（`budget-user-v2`，`test_drawdown_warning_line_and_limit`） | 其余限额（风险贡献、行业、主题、波动、Beta、VaR）、冲突比例、Regime 映射、VIX→IV 系数仍未校准 | 其余限额由用户按需设置 |
+| P11-I8 | P3 | OPEN | 分类文件只覆盖示例代码，新代码归入 UNCLASSIFIED | 用户维护或接数据源 |
+| P11-I9 | P3 | OPEN | 期权情绪需要数据中心运行，本机未运行时期权动量多为 UNKNOWN | 运行数据中心 |
+| P11-I10 | P3 | OPEN | Phase 5 多周期只读正式库、运行时无数据，本阶段用 CTA 多周期代替 | 正式库有数据后统一 |
+| P11-F1 | P1 | FIXED 2026-12-23（`test_long_only_book_never_gets_a_short_suggestion`） | 浏览器实测：只做多组合里 NVDA 被建议 −1.27%（做空） | — |
+| P11-F2 | P2 | FIXED 2026-12-23（`test_align_lists_a_symbol_once_even_when_requested_twice`） | SPY 同时是持仓和基准时在相关矩阵中出现两次 | — |
+| P11-F3 | P2 | FIXED 2026-12-23（`test_collecting_then_report_and_unpriced_model_weight`） | 模型组合用编造的成本价，未实现盈亏显示 0 | — |
+
 - 新阶段的问题追加到本表（可以按阶段分节），编号不复用。
 - 状态变化时，在"状态"一列注明日期和证据。
 - 关闭一个问题必须有测试或审计证据，不能只写结论。

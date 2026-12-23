@@ -528,6 +528,26 @@
         "title": "DatedValue",
         "type": "object"
       },
+      "EditsIn": {
+        "additionalProperties": false,
+        "properties": {
+          "edits": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "title": "Edits",
+            "type": "array"
+          }
+        },
+        "required": [
+          "edits"
+        ],
+        "title": "EditsIn",
+        "type": "object"
+      },
       "Envelope_AuthOut_": {
         "additionalProperties": false,
         "properties": {
@@ -1921,6 +1941,183 @@
         "title": "OptimizationOut",
         "type": "object"
       },
+      "OptimizeIn": {
+        "additionalProperties": false,
+        "properties": {
+          "add_symbols": {
+            "items": {
+              "maxLength": 12,
+              "minLength": 1,
+              "pattern": "^\\^?[A-Za-z0-9.\\-]{1,11}$",
+              "type": "string"
+            },
+            "maxItems": 20,
+            "title": "Add Symbols",
+            "type": "array"
+          },
+          "allow_short": {
+            "default": false,
+            "title": "Allow Short",
+            "type": "boolean"
+          },
+          "cost_bps": {
+            "anyOf": [
+              {
+                "maximum": 500.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Bps"
+          },
+          "expected_returns": {
+            "anyOf": [
+              {
+                "enum": [
+                  "EQUILIBRIUM",
+                  "SHRUNK_HISTORICAL",
+                  "USER"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Returns"
+          },
+          "lower": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 80,
+            "title": "Lower",
+            "type": "object"
+          },
+          "max_cash": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Cash"
+          },
+          "max_deviation": {
+            "anyOf": [
+              {
+                "maximum": 1.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Deviation"
+          },
+          "max_weight": {
+            "default": 1.0,
+            "exclusiveMinimum": 0.0,
+            "maximum": 1.0,
+            "title": "Max Weight",
+            "type": "number"
+          },
+          "method": {
+            "default": "MIN_VARIANCE",
+            "maxLength": 24,
+            "title": "Method",
+            "type": "string"
+          },
+          "min_cash": {
+            "default": 0.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Min Cash",
+            "type": "number"
+          },
+          "mu": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 80,
+            "title": "Mu",
+            "type": "object"
+          },
+          "risk_aversion": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 100.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Risk Aversion"
+          },
+          "sector_caps": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 30,
+            "title": "Sector Caps",
+            "type": "object"
+          },
+          "target_volatility": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 2.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Volatility"
+          },
+          "theme_caps": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 30,
+            "title": "Theme Caps",
+            "type": "object"
+          },
+          "turnover_max": {
+            "anyOf": [
+              {
+                "maximum": 4.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Turnover Max"
+          },
+          "upper": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 80,
+            "title": "Upper",
+            "type": "object"
+          }
+        },
+        "title": "OptimizeIn",
+        "type": "object"
+      },
       "Page": {
         "additionalProperties": false,
         "properties": {
@@ -2235,6 +2432,65 @@
         "title": "PortfolioAnalysisIn",
         "type": "object"
       },
+      "PortfolioIn": {
+        "additionalProperties": false,
+        "properties": {
+          "allow_short": {
+            "default": false,
+            "title": "Allow Short",
+            "type": "boolean"
+          },
+          "base_currency": {
+            "default": "USD",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Base Currency",
+            "type": "string"
+          },
+          "cash": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 10,
+            "title": "Cash",
+            "type": "object"
+          },
+          "id": {
+            "pattern": "^[a-z0-9][a-z0-9\\-]{0,39}$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "default": "MANUAL",
+            "enum": [
+              "ACTUAL",
+              "MANUAL",
+              "PAPER",
+              "MODEL"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "default": "",
+            "maxLength": 80,
+            "title": "Name",
+            "type": "string"
+          },
+          "positions": {
+            "items": {
+              "$ref": "#/components/schemas/PositionIn"
+            },
+            "maxItems": 60,
+            "title": "Positions",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "PortfolioIn",
+        "type": "object"
+      },
       "PortfolioReport": {
         "additionalProperties": false,
         "properties": {
@@ -2438,6 +2694,153 @@
           "level"
         ],
         "title": "PortfolioRiskMetrics",
+        "type": "object"
+      },
+      "PositionIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_type": {
+            "default": "STOCK",
+            "enum": [
+              "STOCK",
+              "ETF",
+              "OPTION"
+            ],
+            "title": "Asset Type",
+            "type": "string"
+          },
+          "cost_basis": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Basis"
+          },
+          "currency": {
+            "default": "USD",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency",
+            "type": "string"
+          },
+          "expiry": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry"
+          },
+          "iv": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iv"
+          },
+          "multiplier": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "maximum": 10000.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Multiplier"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price"
+          },
+          "quantity": {
+            "title": "Quantity",
+            "type": "number"
+          },
+          "right": {
+            "anyOf": [
+              {
+                "enum": [
+                  "C",
+                  "P"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Right"
+          },
+          "strike": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strike"
+          },
+          "symbol": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "minLength": 1,
+                "pattern": "^\\^?[A-Za-z0-9.\\-]{1,11}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol"
+          },
+          "underlying": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "minLength": 1,
+                "pattern": "^\\^?[A-Za-z0-9.\\-]{1,11}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Underlying"
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "title": "PositionIn",
         "type": "object"
       },
       "PositionOut": {
@@ -2969,6 +3372,112 @@
           "refusal_reasons"
         ],
         "title": "SafetyOut",
+        "type": "object"
+      },
+      "ScenarioIn": {
+        "additionalProperties": false,
+        "properties": {
+          "asset_shocks": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 60,
+            "title": "Asset Shocks",
+            "type": "object"
+          },
+          "end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End"
+          },
+          "horizon_days": {
+            "default": 10,
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Horizon Days",
+            "type": "integer"
+          },
+          "iv_shift": {
+            "anyOf": [
+              {
+                "maximum": 5.0,
+                "minimum": -0.9,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Iv Shift"
+          },
+          "label": {
+            "default": "custom",
+            "maxLength": 60,
+            "title": "Label",
+            "type": "string"
+          },
+          "liquidity_cost_bps": {
+            "default": 0.0,
+            "maximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Liquidity Cost Bps",
+            "type": "number"
+          },
+          "method": {
+            "default": "FACTOR",
+            "enum": [
+              "FACTOR",
+              "LINEAR",
+              "HISTORICAL",
+              "CORRELATION"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "overlays": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 10,
+            "title": "Overlays",
+            "type": "object"
+          },
+          "shocks": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "maxProperties": 10,
+            "title": "Shocks",
+            "type": "object"
+          },
+          "start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start"
+          },
+          "theta": {
+            "default": 0.5,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Theta",
+            "type": "number"
+          }
+        },
+        "title": "ScenarioIn",
         "type": "object"
       },
       "ScenarioOut": {
@@ -3783,6 +4292,171 @@
         "summary": "Get Backtest",
         "tags": [
           "backtests"
+        ]
+      }
+    },
+    "/api/v1/coordination/overview/{pid}": {
+      "get": {
+        "description": "Signals (CTA, multi-timeframe, options, DCF), consensus, conflicts, risk budget,\nrisk-adjusted sizing, plans and traceable suggestions for the portfolio's holdings plus\n`symbols` (default: the CTA pool). `detail` adds options / valuation symbols; `regime`\nsimulates a market regime.",
+        "operationId": "coordination_overview_api_v1_coordination_overview__pid__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pid",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9\\-]{0,39}$",
+              "title": "Pid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "symbols",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 400,
+                  "pattern": "^[A-Za-z0-9.,\\-^ ]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Symbols"
+            }
+          },
+          {
+            "in": "query",
+            "name": "detail",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 400,
+                  "pattern": "^[A-Za-z0-9.,\\-^ ]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Detail"
+            }
+          },
+          {
+            "in": "query",
+            "name": "regime",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z_]{3,20}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Regime"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coordination Overview",
+        "tags": [
+          "coordination"
+        ]
+      }
+    },
+    "/api/v1/coordination/whatif/{pid}": {
+      "post": {
+        "description": "Strategy-to-portfolio what-if: before / after / difference incl. CTA and\nmulti-timeframe alignment and options exposure.",
+        "operationId": "coordination_whatif_api_v1_coordination_whatif__pid__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pid",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9\\-]{0,39}$",
+              "title": "Pid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Coordination Whatif",
+        "tags": [
+          "coordination"
         ]
       }
     },
@@ -5982,6 +6656,314 @@
         "summary": "Portfolio",
         "tags": [
           "portfolio"
+        ]
+      }
+    },
+    "/api/v1/portfolio-risk/config": {
+      "get": {
+        "description": "Risk, budget, optimiser and regime settings (with hashes), taxonomy and scenarios.",
+        "operationId": "risk_config_api_v1_portfolio_risk_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Risk Config",
+        "tags": [
+          "portfolio-risk"
+        ]
+      }
+    },
+    "/api/v1/portfolio-risk/optimize/{pid}": {
+      "post": {
+        "description": "Constrained optimisation (simulated target weights, before / after, sensitivity).",
+        "operationId": "risk_optimize_api_v1_portfolio_risk_optimize__pid__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pid",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9\\-]{0,39}$",
+              "title": "Pid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptimizeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Risk Optimize",
+        "tags": [
+          "portfolio-risk"
+        ]
+      }
+    },
+    "/api/v1/portfolio-risk/portfolios": {
+      "get": {
+        "description": "MODEL portfolios from configuration plus the user's MANUAL / PAPER / ACTUAL ones.",
+        "operationId": "list_portfolios_api_v1_portfolio_risk_portfolios_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Portfolios",
+        "tags": [
+          "portfolio-risk"
+        ]
+      },
+      "post": {
+        "description": "Create or replace a user portfolio (memory; JSON file only if configured).",
+        "operationId": "create_portfolio_api_v1_portfolio_risk_portfolios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortfolioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Portfolio",
+        "tags": [
+          "portfolio-risk"
+        ]
+      }
+    },
+    "/api/v1/portfolio-risk/report/{pid}": {
+      "get": {
+        "description": "Full risk report: valuation / P&L, exposure, VaR / ES, contributions, drawdown, windows,\nstress tests, factors, budgets, options and data quality, with governance metadata.",
+        "operationId": "risk_report_api_v1_portfolio_risk_report__pid__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pid",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9\\-]{0,39}$",
+              "title": "Pid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "refresh",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Refresh",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Risk Report",
+        "tags": [
+          "portfolio-risk"
+        ]
+      }
+    },
+    "/api/v1/portfolio-risk/stress/{pid}": {
+      "post": {
+        "description": "Run one custom stress scenario on the portfolio.",
+        "operationId": "risk_custom_stress_api_v1_portfolio_risk_stress__pid__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pid",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9\\-]{0,39}$",
+              "title": "Pid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Risk Custom Stress",
+        "tags": [
+          "portfolio-risk"
+        ]
+      }
+    },
+    "/api/v1/portfolio-risk/whatif/{pid}": {
+      "post": {
+        "description": "Edit shares / weights / cash / contracts / targets on a WHAT_IF copy; before / after.",
+        "operationId": "risk_whatif_api_v1_portfolio_risk_whatif__pid__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pid",
+            "required": true,
+            "schema": {
+              "maxLength": 40,
+              "minLength": 1,
+              "pattern": "^[a-z0-9][a-z0-9\\-]{0,39}$",
+              "title": "Pid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EditsIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Union_dict_str__Any___NoneType__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Risk Whatif",
+        "tags": [
+          "portfolio-risk"
         ]
       }
     },

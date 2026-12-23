@@ -254,6 +254,39 @@ const EXACT: Record<string, [string, string, FlagTone]> = {
     "info",
   ],
   NO_ADVICE: ["不是投资建议", "Not investment advice", "info"],
+  PORTFOLIO_RISK_COLLECTING: [
+    "正在拉取组合行情（首次较慢，页面会自动刷新）",
+    "Fetching portfolio prices (first load is slow; the page refreshes itself)",
+    "info",
+  ],
+  COORDINATION_COLLECTING: [
+    "正在拉取策略信号（页面会自动刷新）",
+    "Fetching strategy signals (the page refreshes itself)",
+    "info",
+  ],
+  MODEL_WEIGHTS_UNPRICED: [
+    "部分模型权重没有行情，按现金处理",
+    "Some model weights have no prices and stay as cash",
+    "warn",
+  ],
+  UNVERIFIED_MODEL: ["模型未经校准", "Uncalibrated model", "info"],
+  SIMULATION_ONLY: [
+    "仅模拟，不改变组合",
+    "Simulation only; portfolio unchanged",
+    "info",
+  ],
+  NO_EXECUTION: ["平台不会下单", "The platform never places orders", "info"],
+  USER_ENTERED_HOLDINGS: [
+    "持仓为手工录入，未连接券商",
+    "Holdings are user-entered; no broker feed",
+    "info",
+  ],
+  WHAT_IF_COPY: ["假设副本", "What-if copy", "info"],
+  SIMULATED_TARGET_WEIGHTS: [
+    "目标权重为模拟",
+    "Simulated target weights",
+    "info",
+  ],
   INSUFFICIENT_DATA: ["数据不足", "Insufficient data", "warn"],
   INSUFFICIENT_DATA_FORCED_SELL_ONLY: [
     "数据不足：只保留风险提示",

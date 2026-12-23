@@ -24,6 +24,8 @@ import {
 import { MarketOverviewPage } from "./pages/MarketOverviewPage";
 import { OptionsIntelPage } from "./pages/OptionsIntelPage";
 import { CtaPage } from "./pages/CtaPage";
+import { PortfolioRiskPage } from "./pages/PortfolioRiskPage";
+import { StrategyCoordinationPage } from "./pages/StrategyCoordinationPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { StockResearchPage } from "./pages/StockResearchPage";
 import { StockPage } from "./pages/StockPage";
@@ -113,6 +115,20 @@ export const NAV: {
     short: "Factor",
     labelZh: "因子风险",
     shortZh: "因子",
+  },
+  {
+    page: "portfolio-risk",
+    label: "Portfolio Risk Engine",
+    short: "PRisk",
+    labelZh: "组合风险引擎",
+    shortZh: "组合风险",
+  },
+  {
+    page: "coordination",
+    label: "Strategy Coordination",
+    short: "Coord",
+    labelZh: "策略协同",
+    shortZh: "协同",
   },
   {
     page: "market-sentiment",
@@ -247,6 +263,10 @@ export function PageFor({ route }: { route: Route }) {
       return <PortfolioPage />;
     case "factor-risk":
       return <FactorRiskPage />;
+    case "portfolio-risk":
+      return <PortfolioRiskPage id={route.param} />;
+    case "coordination":
+      return <StrategyCoordinationPage param={route.param} />;
     case "market-sentiment":
       return <MarketSentimentPage />;
     case "intelligence":

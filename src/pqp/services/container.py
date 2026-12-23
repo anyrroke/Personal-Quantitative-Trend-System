@@ -9,9 +9,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 
 from pqp import __version__
+from pqp.portfolio_risk.book import Position
+from pqp.portfolio_risk.engine import OptionQuote
 from pqp.services.backtests import BacktestService
 from pqp.services.bars import MarketDataAccess
 from pqp.services.broker_data import BrokerBackend, BrokerDataService
+from pqp.services.coordination import CoordinationService
 from pqp.services.cta import CtaService
 from pqp.services.edge import EdgeService
 from pqp.services.events import EventPublisher, InProcessEventPublisher
@@ -26,6 +29,7 @@ from pqp.services.market_sentiment import MarketSentimentService, SentimentSourc
 from pqp.services.monitoring import IngestionMonitoringService, IngestionStatusSource
 from pqp.services.otm import OtmScanService
 from pqp.services.portfolio import PortfolioService
+from pqp.services.portfolio_risk import PortfolioRiskService, otm_quote
 from pqp.services.reports import ReportService
 from pqp.services.repositories import (
     BacktestDatasetRepository,
@@ -222,6 +226,9 @@ class ServiceContainer:
     broker_data: BrokerDataService = field(default_factory=BrokerDataService)  # any US symbol
     otm: OtmScanService = field(default_factory=OtmScanService)  # Deep OTM scanner (otm-scan-v1)
     cta: CtaService = field(default_factory=CtaService)  # CTA-1 trend following (cta-v1)
+    # Phase 11 portfolio risk (portfolio-risk-v1) and strategy coordination (coordination-v1)
+    portfolio_risk: PortfolioRiskService | None = None
+    coordination: CoordinationService | None = None
 
 
 def _retention_store(repos: Repositories) -> RetentionStore:
@@ -281,6 +288,15 @@ def build_services(
     hints = HintService(data, instruments, market, repos.news, clock, valuation, search=search,
                         options=options, adhoc_bars=adhoc_bars,
                         use_valuation=hint_use_valuation, broker=broker)  # fmt: skip
+    edge = EdgeService(clock)
+    otm = OtmScanService(clock)
+    cta = CtaService(clock)
+    live_service = LiveDataService(live, clock)
+
+    async def option_quote(p: Position) -> OptionQuote | None:
+        return await otm_quote(otm, p)
+
+    portfolio_risk = PortfolioRiskService(clock, quote_fn=option_quote)
     return ServiceContainer(
         market,
         watchlists,
@@ -301,13 +317,15 @@ def build_services(
             clock,
         ),
         IngestionMonitoringService(ingestion, clock),
-        LiveDataService(live, clock),
+        live_service,
         hints,
         FactorRiskService(clock, risk_closes, risk_symbols, ff_factors),
-        EdgeService(clock),
+        edge,
         MarketSentimentService(clock, sentiment_sources),
         InstrumentCodeService(clock, broker_search=getattr(broker_backend, "search", None)),
         broker,
-        OtmScanService(clock),
-        CtaService(clock),
+        otm,
+        cta,
+        portfolio_risk,
+        CoordinationService(clock, portfolio_risk, cta, edge, valuation, live_service),
     )

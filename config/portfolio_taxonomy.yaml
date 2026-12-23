@@ -1,0 +1,43 @@
+# Phase 11 classification of instruments (configuration, not code; CLAUDE.md rule 3).
+# Read by pqp.services.portfolio_risk at start-up, read-only. Every entry records its source and
+# update date; the version is written into every risk result (exposure-v1 needs it).
+# Themes are multi-label: a stock can be both "Semiconductor" and "AI Infrastructure"; theme
+# exposures therefore overlap and are never added up (sector / industry are single-label).
+# Source of every entry below: manual classification by the platform user from the companies'
+# public business descriptions (10-K item 1) - a judgement, not vendor data. Edit freely; bump
+# `version` when you do. Unlisted symbols are UNCLASSIFIED (never guessed).
+version: portfolio-taxonomy-v1
+updated: "2026-12-23"
+symbols:
+  MU:    {sector: Semiconductors, industry: Memory, country: US, asset_class: STOCK, style: Cyclical, currency: USD, themes: [Semiconductor, AI Infrastructure, Memory], source: manual-10K}
+  NVDA:  {sector: Semiconductors, industry: GPU / Accelerators, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Semiconductor, AI Infrastructure, Momentum], source: manual-10K}
+  AMD:   {sector: Semiconductors, industry: CPU / GPU, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Semiconductor, AI Infrastructure], source: manual-10K}
+  MRVL:  {sector: Semiconductors, industry: Data Infrastructure Silicon, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Semiconductor, AI Infrastructure], source: manual-10K}
+  WDC:   {sector: Hardware, industry: Storage, country: US, asset_class: STOCK, style: Cyclical, currency: USD, themes: [AI Infrastructure, Memory], source: manual-10K}
+  FFIV:  {sector: Software, industry: Application Delivery / Security, country: US, asset_class: STOCK, style: Value, currency: USD, themes: [Cybersecurity, Cloud Computing], source: manual-10K}
+  PANW:  {sector: Software, industry: Cybersecurity, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Cybersecurity, Cloud Computing], source: manual-10K}
+  CRWD:  {sector: Software, industry: Cybersecurity, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Cybersecurity, Cloud Computing, AI Application], source: manual-10K}
+  NET:   {sector: Software, industry: Edge Network / Security, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Cybersecurity, Cloud Computing], source: manual-10K}
+  SNOW:  {sector: Software, industry: Data Cloud, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Cloud Computing, AI Application], source: manual-10K}
+  AMZN:  {sector: Consumer Discretionary, industry: E-commerce / Cloud, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Cloud Computing, AI Infrastructure, AI Application], source: manual-10K}
+  GOOGL: {sector: Communication Services, industry: Internet Search / Cloud, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [AI Application, Cloud Computing, AI Infrastructure], source: manual-10K}
+  MSFT:  {sector: Software, industry: Platform Software / Cloud, country: US, asset_class: STOCK, style: Quality, currency: USD, themes: [AI Application, Cloud Computing], source: manual-10K}
+  AAPL:  {sector: Hardware, industry: Consumer Devices, country: US, asset_class: STOCK, style: Quality, currency: USD, themes: [Consumer Tech], source: manual-10K}
+  META:  {sector: Communication Services, industry: Social Media, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [AI Application], source: manual-10K}
+  TSLA:  {sector: Consumer Discretionary, industry: Electric Vehicles, country: US, asset_class: STOCK, style: Growth, currency: USD, themes: [Momentum], source: manual-10K}
+  # index / factor ETFs (asset_class ETF; sector "Index" or the ETF's sector)
+  SPY:   {sector: Index, industry: US Large Cap, country: US, asset_class: ETF, style: Core, currency: USD, themes: [], source: manual-prospectus}
+  QQQ:   {sector: Index, industry: US Large Cap Growth, country: US, asset_class: ETF, style: Growth, currency: USD, themes: [], source: manual-prospectus}
+  SMH:   {sector: Semiconductors, industry: Semiconductor ETF, country: US, asset_class: ETF, style: Growth, currency: USD, themes: [Semiconductor, AI Infrastructure], source: manual-prospectus}
+  SOXX:  {sector: Semiconductors, industry: Semiconductor ETF, country: US, asset_class: ETF, style: Growth, currency: USD, themes: [Semiconductor, AI Infrastructure], source: manual-prospectus}
+  DIA:   {sector: Index, industry: US Large Cap, country: US, asset_class: ETF, style: Value, currency: USD, themes: [], source: manual-prospectus}
+  IWM:   {sector: Index, industry: US Small Cap, country: US, asset_class: ETF, style: Size, currency: USD, themes: [], source: manual-prospectus}
+  XLK:   {sector: Technology, industry: Sector ETF, country: US, asset_class: ETF, style: Growth, currency: USD, themes: [], source: manual-prospectus}
+  XLU:   {sector: Utilities, industry: Sector ETF, country: US, asset_class: ETF, style: Low Volatility, currency: USD, themes: [], source: manual-prospectus}
+  XLV:   {sector: Health Care, industry: Sector ETF, country: US, asset_class: ETF, style: Defensive, currency: USD, themes: [], source: manual-prospectus}
+  XLP:   {sector: Consumer Staples, industry: Sector ETF, country: US, asset_class: ETF, style: Defensive, currency: USD, themes: [], source: manual-prospectus}
+  XLE:   {sector: Energy, industry: Sector ETF, country: US, asset_class: ETF, style: Value, currency: USD, themes: [], source: manual-prospectus}
+  XLF:   {sector: Financials, industry: Sector ETF, country: US, asset_class: ETF, style: Value, currency: USD, themes: [], source: manual-prospectus}
+  IEF:   {sector: Fixed Income, industry: US Treasury 7-10y, country: US, asset_class: ETF, style: Rates, currency: USD, themes: [], source: manual-prospectus}
+  TLT:   {sector: Fixed Income, industry: US Treasury 20y+, country: US, asset_class: ETF, style: Rates, currency: USD, themes: [], source: manual-prospectus}
+  GLD:   {sector: Commodities, industry: Gold, country: US, asset_class: ETF, style: Defensive, currency: USD, themes: [], source: manual-prospectus}

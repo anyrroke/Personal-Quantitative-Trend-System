@@ -1,0 +1,7819 @@
+{
+ "list": {
+  "portfolios": [
+   {
+    "id": "model-semi",
+    "name": "semi model",
+    "kind": "MODEL",
+    "positions": 4,
+    "source": "config (MODEL)",
+    "nav": 100000.0
+   },
+   {
+    "id": "my-book",
+    "name": "mine",
+    "kind": "MANUAL",
+    "positions": 3,
+    "source": "USER_ENTERED"
+   }
+  ],
+  "storage": "memory only"
+ },
+ "config": {
+  "version": "test-config",
+  "source": "pr.yaml",
+  "risk": {
+   "version": "risk-config-v1",
+   "confidences": [
+    0.95,
+    0.99
+   ],
+   "horizons": [
+    1,
+    5,
+    10
+   ],
+   "windows": [
+    60,
+    120,
+    252
+   ],
+   "window": 252,
+   "estimator": "LEDOIT_WOLF",
+   "ewma_lambda": 0.94,
+   "mc_sims": 400,
+   "mc_seed": 20261223,
+   "min_obs": 40,
+   "stale_days": 5,
+   "periods_per_year": 252,
+   "benchmark": "SPY",
+   "rolling_drawdown_window": 63,
+   "condition_warn": 1000000.0,
+   "hash": "f0711a6bf0cea722"
+  },
+  "budget": {
+   "version": "budget-v1",
+   "max_asset_risk_contribution": 0.5,
+   "max_sector_risk_contribution": 0.45,
+   "max_theme_exposure": 0.6,
+   "max_volatility": 0.15,
+   "max_drawdown": 0.2,
+   "max_gross": 1.0,
+   "max_net": 1.0,
+   "min_cash": 0.0,
+   "max_beta": 1.3,
+   "max_var_95_1d": 0.025,
+   "near_fraction": 0.9,
+   "hash": "3108947dabb64954"
+  },
+  "optimizer": {
+   "version": "optimizer-v1",
+   "risk_aversion": 4.0,
+   "expected_returns": "EQUILIBRIUM",
+   "shrinkage_to_mean": 0.7,
+   "risk_free": 0.0,
+   "cost_bps": 10.0,
+   "max_iter": 4000,
+   "tol": 1e-09,
+   "sensitivity_resamples": 12,
+   "sensitivity_seed": 7,
+   "unstable_weight_change": 0.1,
+   "hash": "5777095fbb1d4ea4"
+  },
+  "regime_map": {
+   "version": "regime-risk-v1",
+   "rules": [
+    {
+     "regime": "BULL_TREND",
+     "volatility_target_scale": 1.0,
+     "budget_scale": 1.0,
+     "check_high_beta_concentration": false,
+     "stress_frequency": "DAILY",
+     "check_whipsaw_turnover": false,
+     "simulate_derisking": false,
+     "note": "normal limits"
+    },
+    {
+     "regime": "BEAR_TREND",
+     "volatility_target_scale": 0.8,
+     "budget_scale": 0.8,
+     "check_high_beta_concentration": false,
+     "stress_frequency": "DAILY",
+     "check_whipsaw_turnover": false,
+     "simulate_derisking": true,
+     "note": "re-check long risk, drawdown and correlation; simulate de-risking"
+    },
+    {
+     "regime": "SIDEWAYS",
+     "volatility_target_scale": 1.0,
+     "budget_scale": 1.0,
+     "check_high_beta_concentration": false,
+     "stress_frequency": "DAILY",
+     "check_whipsaw_turnover": true,
+     "simulate_derisking": false,
+     "note": "whipsaw risk: check turnover / costs; breakouts may be false"
+    },
+    {
+     "regime": "HIGH_VOLATILITY",
+     "volatility_target_scale": 0.75,
+     "budget_scale": 0.8,
+     "check_high_beta_concentration": true,
+     "stress_frequency": "INTRADAY",
+     "check_whipsaw_turnover": false,
+     "simulate_derisking": false,
+     "note": "lower volatility target and budgets; check high-beta concentration"
+    },
+    {
+     "regime": "LOW_VOLATILITY",
+     "volatility_target_scale": 1.0,
+     "budget_scale": 1.0,
+     "check_high_beta_concentration": false,
+     "stress_frequency": "DAILY",
+     "check_whipsaw_turnover": false,
+     "simulate_derisking": false,
+     "note": "volatility may be under-estimated"
+    },
+    {
+     "regime": "TRANSITION",
+     "volatility_target_scale": 0.9,
+     "budget_scale": 0.9,
+     "check_high_beta_concentration": false,
+     "stress_frequency": "DAILY",
+     "check_whipsaw_turnover": false,
+     "simulate_derisking": false,
+     "note": "direction unclear: modestly tighter limits"
+    }
+   ],
+   "hash": "57e7624a8d1d1cbd"
+  },
+  "coordination": {
+   "timing_conflict_scale": 0.5
+  },
+  "taxonomy": {
+   "version": "tax-test-v1",
+   "symbols": 5,
+   "source": "tax.yaml"
+  },
+  "scenarios": [
+   {
+    "key": "NDX_-5%",
+    "label": "Nasdaq -5%",
+    "method": "FACTOR",
+    "group": "NDX",
+    "shocks": {
+     "NDX": -0.05
+    },
+    "overlays": {}
+   },
+   {
+    "key": "NDX_-10%",
+    "label": "Nasdaq -10%",
+    "method": "FACTOR",
+    "group": "NDX",
+    "shocks": {
+     "NDX": -0.1
+    },
+    "overlays": {}
+   },
+   {
+    "key": "NDX_-15%",
+    "label": "Nasdaq -15%",
+    "method": "FACTOR",
+    "group": "NDX",
+    "shocks": {
+     "NDX": -0.15
+    },
+    "overlays": {}
+   },
+   {
+    "key": "NDX_-20%",
+    "label": "Nasdaq -20%",
+    "method": "FACTOR",
+    "group": "NDX",
+    "shocks": {
+     "NDX": -0.2
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SPX_-5%",
+    "label": "S&P 500 -5%",
+    "method": "FACTOR",
+    "group": "SPX",
+    "shocks": {
+     "SPX": -0.05
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SPX_-10%",
+    "label": "S&P 500 -10%",
+    "method": "FACTOR",
+    "group": "SPX",
+    "shocks": {
+     "SPX": -0.1
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SPX_-15%",
+    "label": "S&P 500 -15%",
+    "method": "FACTOR",
+    "group": "SPX",
+    "shocks": {
+     "SPX": -0.15
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SPX_-20%",
+    "label": "S&P 500 -20%",
+    "method": "FACTOR",
+    "group": "SPX",
+    "shocks": {
+     "SPX": -0.2
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SOX_-10%",
+    "label": "SOX -10%",
+    "method": "FACTOR",
+    "group": "SOX",
+    "shocks": {
+     "SOX": -0.1
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SOX_-15%",
+    "label": "SOX -15%",
+    "method": "FACTOR",
+    "group": "SOX",
+    "shocks": {
+     "SOX": -0.15
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SOX_-20%",
+    "label": "SOX -20%",
+    "method": "FACTOR",
+    "group": "SOX",
+    "shocks": {
+     "SOX": -0.2
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SOX_-30%",
+    "label": "SOX -30%",
+    "method": "FACTOR",
+    "group": "SOX",
+    "shocks": {
+     "SOX": -0.3
+    },
+    "overlays": {}
+   },
+   {
+    "key": "VIX_+25%",
+    "label": "VIX +25%",
+    "method": "FACTOR",
+    "group": "VIX",
+    "shocks": {
+     "VIX": 0.25
+    },
+    "overlays": {}
+   },
+   {
+    "key": "VIX_+50%",
+    "label": "VIX +50%",
+    "method": "FACTOR",
+    "group": "VIX",
+    "shocks": {
+     "VIX": 0.5
+    },
+    "overlays": {}
+   },
+   {
+    "key": "VIX_+100%",
+    "label": "VIX +100%",
+    "method": "FACTOR",
+    "group": "VIX",
+    "shocks": {
+     "VIX": 1.0
+    },
+    "overlays": {}
+   },
+   {
+    "key": "US10Y_+25bp",
+    "label": "US 10Y +25bp",
+    "method": "FACTOR",
+    "group": "US10Y",
+    "shocks": {
+     "US10Y": 25.0
+    },
+    "overlays": {}
+   },
+   {
+    "key": "US10Y_+50bp",
+    "label": "US 10Y +50bp",
+    "method": "FACTOR",
+    "group": "US10Y",
+    "shocks": {
+     "US10Y": 50.0
+    },
+    "overlays": {}
+   },
+   {
+    "key": "US10Y_+100bp",
+    "label": "US 10Y +100bp",
+    "method": "FACTOR",
+    "group": "US10Y",
+    "shocks": {
+     "US10Y": 100.0
+    },
+    "overlays": {}
+   },
+   {
+    "key": "USD_+1%",
+    "label": "USD Index +1%",
+    "method": "FACTOR",
+    "group": "USD",
+    "shocks": {
+     "USD": 0.01
+    },
+    "overlays": {}
+   },
+   {
+    "key": "USD_+3%",
+    "label": "USD Index +3%",
+    "method": "FACTOR",
+    "group": "USD",
+    "shocks": {
+     "USD": 0.03
+    },
+    "overlays": {}
+   },
+   {
+    "key": "USD_+5%",
+    "label": "USD Index +5%",
+    "method": "FACTOR",
+    "group": "USD",
+    "shocks": {
+     "USD": 0.05
+    },
+    "overlays": {}
+   },
+   {
+    "key": "SEMI_CRASH",
+    "label": "\u534a\u5bfc\u4f53\u677f\u5757\u66b4\u8dcc",
+    "method": "FACTOR",
+    "group": "named",
+    "shocks": {
+     "SOX": -0.3,
+     "VIX": 0.6
+    },
+    "overlays": {}
+   },
+   {
+    "key": "AI_VALUATION",
+    "label": "AI \u4f30\u503c\u538b\u7f29",
+    "method": "FACTOR",
+    "group": "named",
+    "shocks": {
+     "NDX": -0.1
+    },
+    "overlays": {
+     "AI Infrastructure": -0.15,
+     "AI Application": -0.1
+    }
+   },
+   {
+    "key": "TECH_GROWTH_SELLOFF",
+    "label": "\u79d1\u6280\u6210\u957f\u80a1\u629b\u552e",
+    "method": "FACTOR",
+    "group": "named",
+    "shocks": {
+     "NDX": -0.15,
+     "SPX": -0.08
+    },
+    "overlays": {}
+   },
+   {
+    "key": "LIQUIDITY_SHOCK",
+    "label": "\u6d41\u52a8\u6027\u51b2\u51fb",
+    "method": "FACTOR",
+    "group": "named",
+    "shocks": {
+     "SPX": -0.1,
+     "VIX": 1.0
+    },
+    "overlays": {}
+   },
+   {
+    "key": "CORRELATION_BREAKDOWN",
+    "label": "\u76f8\u5173\u6027\u5931\u6548 (\u5168\u90e8\u8d8b\u540c)",
+    "method": "CORRELATION",
+    "group": "named",
+    "shocks": {},
+    "overlays": {}
+   },
+   {
+    "key": "GFC_2008",
+    "label": "\u56de\u653e 2008 \u91d1\u878d\u5371\u673a",
+    "method": "HISTORICAL",
+    "group": "historical",
+    "shocks": {},
+    "overlays": {}
+   },
+   {
+    "key": "Q4_2018",
+    "label": "\u56de\u653e 2018 \u56db\u5b63\u5ea6",
+    "method": "HISTORICAL",
+    "group": "historical",
+    "shocks": {},
+    "overlays": {}
+   },
+   {
+    "key": "COVID_2020",
+    "label": "\u56de\u653e 2020 \u65b0\u51a0\u66b4\u8dcc",
+    "method": "HISTORICAL",
+    "group": "historical",
+    "shocks": {},
+    "overlays": {}
+   },
+   {
+    "key": "RATES_2022",
+    "label": "\u56de\u653e 2022 \u52a0\u606f\u718a\u5e02",
+    "method": "HISTORICAL",
+    "group": "historical",
+    "shocks": {},
+    "overlays": {}
+   },
+   {
+    "key": "MEM",
+    "label": "mem",
+    "method": "FACTOR",
+    "group": "custom",
+    "shocks": {
+     "SOX": -0.15
+    },
+    "overlays": {}
+   }
+  ],
+  "methods": [
+   "MIN_VARIANCE",
+   "MEAN_VARIANCE",
+   "MAX_SHARPE",
+   "RISK_PARITY",
+   "MAX_DIVERSIFICATION",
+   "TARGET_VOLATILITY",
+   "CONSTRAINED"
+  ],
+  "storage": "memory only",
+  "no_execution": true
+ },
+ "report": {
+  "portfolio": {
+   "id": "my-book",
+   "name": "mine",
+   "kind": "MANUAL",
+   "base_currency": "USD",
+   "version": "9af99213a676149f",
+   "source": "USER_ENTERED",
+   "allow_short": false
+  },
+  "valuation": {
+   "portfolio_id": "my-book",
+   "kind": "MANUAL",
+   "base_currency": "USD",
+   "nav": 56142.945730662825,
+   "cash": 20000.0,
+   "cash_weight": 0.3562335345912723,
+   "gross": 0.6437664654087277,
+   "net": 0.6437664654087277,
+   "positions": [
+    {
+     "symbol": "MU",
+     "asset_type": "STOCK",
+     "underlying": "MU",
+     "quantity": 100.0,
+     "price": 141.11132015291287,
+     "currency": "USD",
+     "fx": 1.0,
+     "market_value": 14111.132015291287,
+     "weight": 0.25134292174456396,
+     "unrealized_pnl": null,
+     "status": "OK",
+     "flags": []
+    },
+    {
+     "symbol": "XLU",
+     "asset_type": "STOCK",
+     "underlying": "XLU",
+     "quantity": 200.0,
+     "price": 106.1590685768577,
+     "currency": "USD",
+     "fx": 1.0,
+     "market_value": 21231.81371537154,
+     "weight": 0.37817420228051285,
+     "unrealized_pnl": null,
+     "status": "OK",
+     "flags": []
+    },
+    {
+     "symbol": "MU 2027-03-19 P90",
+     "asset_type": "OPTION",
+     "underlying": "MU",
+     "quantity": 2.0,
+     "price": 4.0,
+     "currency": "USD",
+     "fx": 1.0,
+     "market_value": 800.0,
+     "weight": 0.014249341383650893,
+     "unrealized_pnl": null,
+     "status": "OK",
+     "flags": []
+    }
+   ],
+   "status": "OK",
+   "flags": [],
+   "unvalued": [],
+   "version": "book-v1"
+  },
+  "pnl": {
+   "realized": {},
+   "realized_total": null,
+   "unrealized": {
+    "MU": null,
+    "XLU": null,
+    "MU 2027-03-19 P90": null
+   },
+   "unrealized_total": null,
+   "unrealized_missing": [
+    "MU",
+    "XLU",
+    "MU 2027-03-19 P90"
+   ],
+   "fees": 0.0,
+   "method": "average cost; unrealised = market value - cost basis (base currency)"
+  },
+  "risk": {
+   "version": "risk-engine-v2",
+   "covariance_method": "LEDOIT_WOLF",
+   "window": 252,
+   "observations": 252,
+   "dates": [
+    "2025-12-31",
+    "2026-12-18"
+   ],
+   "unmodelled_weights": {},
+   "options_without_history": [],
+   "return_basis": "daily simple returns of adjusted closes; annualised x sqrt(252)",
+   "status": "OK",
+   "flags": [
+    "OVERLAPPING_WINDOWS: multi-day historical returns overlap (autocorrelated)"
+   ],
+   "covariance": {
+    "symbols": [
+     "MU",
+     "XLU"
+    ],
+    "matrix": [
+     [
+      0.000347068263988763,
+      4.54350252542295e-05
+     ],
+     [
+      4.54350252542295e-05,
+      6.013670611201005e-05
+     ]
+    ],
+    "correlation": [
+     [
+      1.0,
+      0.3144948251221057
+     ],
+     [
+      0.3144948251221057,
+      1.0
+     ]
+    ],
+    "shrinkage": 0.02489602623098547,
+    "condition_number": 6.666615992956271,
+    "min_eigenvalue": 5.3114042815616964e-05,
+    "psd": true,
+    "repaired": false
+   },
+   "volatility": {
+    "value": 0.09576052228640325,
+    "status": "OK",
+    "formula": "sqrt(w' S w) x sqrt(252)",
+    "unit": "annual",
+    "reason": null,
+    "inputs": {
+     "daily": 0.006032345890178127
+    }
+   },
+   "beta": {
+    "value": 0.46687309449591846,
+    "status": "OK",
+    "formula": "sum_i w_i cov(r_i, r_SPY) / var(r_SPY)",
+    "unit": "",
+    "reason": null,
+    "inputs": {}
+   },
+   "var": [
+    {
+     "confidence": 0.95,
+     "horizon_days": 1,
+     "historical": {
+      "value": 0.009817891374979128,
+      "status": "OK",
+      "formula": "VaR = -R_(k), k = ceil(n(1-a)), overlapping h-day",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "samples": 252,
+       "tail": 13
+      }
+     },
+     "historical_es": {
+      "value": 0.011675622087186883,
+      "status": "OK",
+      "formula": "ES = -mean of the k worst h-day returns",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "parametric": {
+      "value": 0.009922326016485296,
+      "status": "OK",
+      "formula": "z_a sigma_d sqrt(h)",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "z": 1.6448536269514715,
+       "sigma_d": 0.006032345890178127
+      }
+     },
+     "parametric_es": {
+      "value": 0.012442997126985223,
+      "status": "OK",
+      "formula": "sigma_d sqrt(h) phi(z_a) / (1 - a)",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "monte_carlo": {
+      "value": 0.010337395015472726,
+      "status": "OK",
+      "formula": "VaR of seeded multivariate-normal draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "sims": 400,
+       "seed": 20261223,
+       "band95": [
+        0.00904895954240184,
+        0.011875370284742424
+       ]
+      }
+     },
+     "monte_carlo_es": {
+      "value": 0.013036962905796475,
+      "status": "OK",
+      "formula": "mean of the worst draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     }
+    },
+    {
+     "confidence": 0.99,
+     "horizon_days": 1,
+     "historical": {
+      "value": 0.012439944962465532,
+      "status": "INSUFFICIENT_DATA",
+      "formula": "VaR = -R_(k), k = ceil(n(1-a)), overlapping h-day",
+      "unit": "",
+      "reason": "only 3 tail observations",
+      "inputs": {
+       "samples": 252,
+       "tail": 3
+      }
+     },
+     "historical_es": {
+      "value": 0.013771140264496398,
+      "status": "INSUFFICIENT_DATA",
+      "formula": "ES = -mean of the k worst h-day returns",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "parametric": {
+      "value": 0.014033335037094889,
+      "status": "OK",
+      "formula": "z_a sigma_d sqrt(h)",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "z": 2.3263478740408408,
+       "sigma_d": 0.006032345890178127
+      }
+     },
+     "parametric_es": {
+      "value": 0.01607749404854732,
+      "status": "OK",
+      "formula": "sigma_d sqrt(h) phi(z_a) / (1 - a)",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "monte_carlo": {
+      "value": 0.014031665943126678,
+      "status": "OK",
+      "formula": "VaR of seeded multivariate-normal draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "sims": 400,
+       "seed": 20261223,
+       "band95": [
+        0.013501481955447574,
+        0.018777342494684907
+       ]
+      }
+     },
+     "monte_carlo_es": {
+      "value": 0.016671359948413702,
+      "status": "OK",
+      "formula": "mean of the worst draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     }
+    },
+    {
+     "confidence": 0.95,
+     "horizon_days": 5,
+     "historical": {
+      "value": 0.01825807333882869,
+      "status": "OK",
+      "formula": "VaR = -R_(k), k = ceil(n(1-a)), overlapping h-day",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "samples": 248,
+       "tail": 13
+      }
+     },
+     "historical_es": {
+      "value": 0.02285948801896818,
+      "status": "OK",
+      "formula": "ES = -mean of the k worst h-day returns",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "parametric": {
+      "value": 0.022186995467775823,
+      "status": "OK",
+      "formula": "z_a sigma_d sqrt(h)",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "z": 1.6448536269514715,
+       "sigma_d": 0.006032345890178127
+      }
+     },
+     "parametric_es": {
+      "value": 0.027823387419773544,
+      "status": "OK",
+      "formula": "sigma_d sqrt(h) phi(z_a) / (1 - a)",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "monte_carlo": {
+      "value": 0.02105309934145198,
+      "status": "OK",
+      "formula": "VaR of seeded multivariate-normal draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "sims": 400,
+       "seed": 20261223,
+       "band95": [
+        0.016407684653067908,
+        0.023287068830347195
+       ]
+      }
+     },
+     "monte_carlo_es": {
+      "value": 0.025085803706437156,
+      "status": "OK",
+      "formula": "mean of the worst draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     }
+    },
+    {
+     "confidence": 0.99,
+     "horizon_days": 5,
+     "historical": {
+      "value": 0.026128269462648394,
+      "status": "INSUFFICIENT_DATA",
+      "formula": "VaR = -R_(k), k = ceil(n(1-a)), overlapping h-day",
+      "unit": "",
+      "reason": "only 3 tail observations",
+      "inputs": {
+       "samples": 248,
+       "tail": 3
+      }
+     },
+     "historical_es": {
+      "value": 0.028443943853643915,
+      "status": "INSUFFICIENT_DATA",
+      "formula": "ES = -mean of the k worst h-day returns",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "parametric": {
+      "value": 0.031379491093973706,
+      "status": "OK",
+      "formula": "z_a sigma_d sqrt(h)",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "z": 2.3263478740408408,
+       "sigma_d": 0.006032345890178127
+      }
+     },
+     "parametric_es": {
+      "value": 0.03595036960040012,
+      "status": "OK",
+      "formula": "sigma_d sqrt(h) phi(z_a) / (1 - a)",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "monte_carlo": {
+      "value": 0.02651123998000836,
+      "status": "OK",
+      "formula": "VaR of seeded multivariate-normal draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "sims": 400,
+       "seed": 20261223,
+       "band95": [
+        0.023940506869955386,
+        0.03631325507069685
+       ]
+      }
+     },
+     "monte_carlo_es": {
+      "value": 0.03068849409192992,
+      "status": "OK",
+      "formula": "mean of the worst draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     }
+    },
+    {
+     "confidence": 0.95,
+     "horizon_days": 10,
+     "historical": {
+      "value": 0.022443655666430515,
+      "status": "OK",
+      "formula": "VaR = -R_(k), k = ceil(n(1-a)), overlapping h-day",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "samples": 243,
+       "tail": 13
+      }
+     },
+     "historical_es": {
+      "value": 0.026790768515042744,
+      "status": "OK",
+      "formula": "ES = -mean of the k worst h-day returns",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "parametric": {
+      "value": 0.03137714989883896,
+      "status": "OK",
+      "formula": "z_a sigma_d sqrt(h)",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "z": 1.6448536269514715,
+       "sigma_d": 0.006032345890178127
+      }
+     },
+     "parametric_es": {
+      "value": 0.0393482118402047,
+      "status": "OK",
+      "formula": "sigma_d sqrt(h) phi(z_a) / (1 - a)",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "monte_carlo": {
+      "value": 0.030746016295786223,
+      "status": "OK",
+      "formula": "VaR of seeded multivariate-normal draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "sims": 400,
+       "seed": 20261223,
+       "band95": [
+        0.02786733770930873,
+        0.03460339351130686
+       ]
+      }
+     },
+     "monte_carlo_es": {
+      "value": 0.03891964397881015,
+      "status": "OK",
+      "formula": "mean of the worst draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     }
+    },
+    {
+     "confidence": 0.99,
+     "horizon_days": 10,
+     "historical": {
+      "value": 0.029236918634757796,
+      "status": "INSUFFICIENT_DATA",
+      "formula": "VaR = -R_(k), k = ceil(n(1-a)), overlapping h-day",
+      "unit": "",
+      "reason": "only 3 tail observations",
+      "inputs": {
+       "samples": 243,
+       "tail": 3
+      }
+     },
+     "historical_es": {
+      "value": 0.030156538632086987,
+      "status": "INSUFFICIENT_DATA",
+      "formula": "ES = -mean of the k worst h-day returns",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "parametric": {
+      "value": 0.04437730188546336,
+      "status": "OK",
+      "formula": "z_a sigma_d sqrt(h)",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "z": 2.3263478740408408,
+       "sigma_d": 0.006032345890178127
+      }
+     },
+     "parametric_es": {
+      "value": 0.050841500261211266,
+      "status": "OK",
+      "formula": "sigma_d sqrt(h) phi(z_a) / (1 - a)",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     },
+     "monte_carlo": {
+      "value": 0.04742959662314863,
+      "status": "OK",
+      "formula": "VaR of seeded multivariate-normal draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {
+       "sims": 400,
+       "seed": 20261223,
+       "band95": [
+        0.036817423824678855,
+        0.07089187758036253
+       ]
+      }
+     },
+     "monte_carlo_es": {
+      "value": 0.05394836274886068,
+      "status": "OK",
+      "formula": "mean of the worst draws",
+      "unit": "",
+      "reason": null,
+      "inputs": {}
+     }
+    }
+   ],
+   "assets": {
+    "MU": {
+     "weight": 0.25134292174456396,
+     "delta_equivalent_weight": 0.23775219328281144,
+     "volatility": 0.29573840218201,
+     "beta": 1.4642046037662046,
+     "marginal_var_95_1d": 0.02718504529631514,
+     "component_var_95_1d": 0.006463304143691501,
+     "risk_contribution": 0.6513900201377322,
+     "max_drawdown": -0.23978126572400948
+    },
+    "XLU": {
+     "weight": 0.37817420228051285,
+     "delta_equivalent_weight": 0.37817420228051285,
+     "volatility": 0.1231034115702182,
+     "beta": 0.31402257959316354,
+     "marginal_var_95_1d": 0.009146636264279197,
+     "component_var_95_1d": 0.0034590218727937956,
+     "risk_contribution": 0.3486099798622679,
+     "max_drawdown": -0.06182053837009671
+    }
+   },
+   "risk_contribution": {
+    "MU": 0.6513900201377322,
+    "XLU": 0.3486099798622679
+   },
+   "drawdown": {
+    "max": {
+     "value": -0.059908567277080604,
+     "status": "OK",
+     "formula": "min_t (L_t / max_s<=t L_s - 1)",
+     "unit": "",
+     "reason": null,
+     "inputs": {}
+    },
+    "current": {
+     "value": -0.05711494369043313,
+     "status": "OK",
+     "formula": "L_T / max L - 1",
+     "unit": "",
+     "reason": null,
+     "inputs": {}
+    },
+    "path": [
+     {
+      "date": "2026-10-26",
+      "drawdown": -0.026607169750493154
+     },
+     {
+      "date": "2026-10-27",
+      "drawdown": -0.028245652053443093
+     },
+     {
+      "date": "2026-10-28",
+      "drawdown": -0.01887066340699395
+     },
+     {
+      "date": "2026-10-29",
+      "drawdown": -0.027479873299979807
+     },
+     {
+      "date": "2026-10-30",
+      "drawdown": -0.02704756813435094
+     },
+     {
+      "date": "2026-11-02",
+      "drawdown": -0.02905202326324241
+     },
+     {
+      "date": "2026-11-03",
+      "drawdown": -0.038584685029599664
+     },
+     {
+      "date": "2026-11-04",
+      "drawdown": -0.0369995464613595
+     },
+     {
+      "date": "2026-11-05",
+      "drawdown": -0.035782155603764854
+     },
+     {
+      "date": "2026-11-06",
+      "drawdown": -0.035401693505971776
+     },
+     {
+      "date": "2026-11-09",
+      "drawdown": -0.04247877925566834
+     },
+     {
+      "date": "2026-11-10",
+      "drawdown": -0.04191261485028641
+     },
+     {
+      "date": "2026-11-11",
+      "drawdown": -0.040063140027206456
+     },
+     {
+      "date": "2026-11-12",
+      "drawdown": -0.03625035336637561
+     },
+     {
+      "date": "2026-11-13",
+      "drawdown": -0.03690774269889496
+     },
+     {
+      "date": "2026-11-16",
+      "drawdown": -0.043157695382329275
+     },
+     {
+      "date": "2026-11-17",
+      "drawdown": -0.04609211234023902
+     },
+     {
+      "date": "2026-11-18",
+      "drawdown": -0.048021118660694584
+     },
+     {
+      "date": "2026-11-19",
+      "drawdown": -0.05084043592833354
+     },
+     {
+      "date": "2026-11-20",
+      "drawdown": -0.0477336507449162
+     },
+     {
+      "date": "2026-11-23",
+      "drawdown": -0.04805420866886956
+     },
+     {
+      "date": "2026-11-24",
+      "drawdown": -0.05047754298591356
+     },
+     {
+      "date": "2026-11-25",
+      "drawdown": -0.04423907135826344
+     },
+     {
+      "date": "2026-11-26",
+      "drawdown": -0.047658750441525455
+     },
+     {
+      "date": "2026-11-27",
+      "drawdown": -0.04755795128994622
+     },
+     {
+      "date": "2026-11-30",
+      "drawdown": -0.04522584534116225
+     },
+     {
+      "date": "2026-12-01",
+      "drawdown": -0.0496812508810579
+     },
+     {
+      "date": "2026-12-02",
+      "drawdown": -0.05257711636437834
+     },
+     {
+      "date": "2026-12-03",
+      "drawdown": -0.057988679647480335
+     },
+     {
+      "date": "2026-12-04",
+      "drawdown": -0.059908567277080604
+     },
+     {
+      "date": "2026-12-07",
+      "drawdown": -0.05298705130625203
+     },
+     {
+      "date": "2026-12-08",
+      "drawdown": -0.05599148796549003
+     },
+     {
+      "date": "2026-12-09",
+      "drawdown": -0.04286450692256405
+     },
+     {
+      "date": "2026-12-10",
+      "drawdown": -0.041031699730454396
+     },
+     {
+      "date": "2026-12-11",
+      "drawdown": -0.04262031278158329
+     },
+     {
+      "date": "2026-12-14",
+      "drawdown": -0.043970472494401225
+     },
+     {
+      "date": "2026-12-15",
+      "drawdown": -0.0380148211392739
+     },
+     {
+      "date": "2026-12-16",
+      "drawdown": -0.041073290021367725
+     },
+     {
+      "date": "2026-12-17",
+      "drawdown": -0.0461571568530722
+     },
+     {
+      "date": "2026-12-18",
+      "drawdown": -0.05711494369043313
+     }
+    ],
+    "rolling": [
+     {
+      "date": "2026-10-26",
+      "max_drawdown": -0.037784084030176635
+     },
+     {
+      "date": "2026-10-27",
+      "max_drawdown": -0.03586882035088934
+     },
+     {
+      "date": "2026-10-28",
+      "max_drawdown": -0.034578306676615655
+     },
+     {
+      "date": "2026-10-29",
+      "max_drawdown": -0.034578306676615767
+     },
+     {
+      "date": "2026-10-30",
+      "max_drawdown": -0.034578306676615655
+     },
+     {
+      "date": "2026-11-02",
+      "max_drawdown": -0.030803997500237656
+     },
+     {
+      "date": "2026-11-03",
+      "max_drawdown": -0.03858468502959944
+     },
+     {
+      "date": "2026-11-04",
+      "max_drawdown": -0.03858468502959944
+     },
+     {
+      "date": "2026-11-05",
+      "max_drawdown": -0.038584685029599775
+     },
+     {
+      "date": "2026-11-06",
+      "max_drawdown": -0.038584685029599664
+     },
+     {
+      "date": "2026-11-09",
+      "max_drawdown": -0.04247877925566834
+     },
+     {
+      "date": "2026-11-10",
+      "max_drawdown": -0.04247877925566845
+     },
+     {
+      "date": "2026-11-11",
+      "max_drawdown": -0.04247877925566834
+     },
+     {
+      "date": "2026-11-12",
+      "max_drawdown": -0.04247877925566779
+     },
+     {
+      "date": "2026-11-13",
+      "max_drawdown": -0.04247877925566845
+     },
+     {
+      "date": "2026-11-16",
+      "max_drawdown": -0.04315769538232961
+     },
+     {
+      "date": "2026-11-17",
+      "max_drawdown": -0.0460921123402388
+     },
+     {
+      "date": "2026-11-18",
+      "max_drawdown": -0.04802111866069514
+     },
+     {
+      "date": "2026-11-19",
+      "max_drawdown": -0.05084043592833398
+     },
+     {
+      "date": "2026-11-20",
+      "max_drawdown": -0.050840435928333205
+     },
+     {
+      "date": "2026-11-23",
+      "max_drawdown": -0.05084043592833376
+     },
+     {
+      "date": "2026-11-24",
+      "max_drawdown": -0.05084043592833354
+     },
+     {
+      "date": "2026-11-25",
+      "max_drawdown": -0.05084043592833365
+     },
+     {
+      "date": "2026-11-26",
+      "max_drawdown": -0.050840435928334315
+     },
+     {
+      "date": "2026-11-27",
+      "max_drawdown": -0.05084043592833398
+     },
+     {
+      "date": "2026-11-30",
+      "max_drawdown": -0.05084043592833387
+     },
+     {
+      "date": "2026-12-01",
+      "max_drawdown": -0.05084043592833387
+     },
+     {
+      "date": "2026-12-02",
+      "max_drawdown": -0.052577116364379006
+     },
+     {
+      "date": "2026-12-03",
+      "max_drawdown": -0.057988679647480446
+     },
+     {
+      "date": "2026-12-04",
+      "max_drawdown": -0.05990856727708094
+     },
+     {
+      "date": "2026-12-07",
+      "max_drawdown": -0.05990856727708094
+     },
+     {
+      "date": "2026-12-08",
+      "max_drawdown": -0.059908567277080604
+     },
+     {
+      "date": "2026-12-09",
+      "max_drawdown": -0.05990856727708094
+     },
+     {
+      "date": "2026-12-10",
+      "max_drawdown": -0.05990856727708094
+     },
+     {
+      "date": "2026-12-11",
+      "max_drawdown": -0.05990856727708049
+     },
+     {
+      "date": "2026-12-14",
+      "max_drawdown": -0.05990856727708116
+     },
+     {
+      "date": "2026-12-15",
+      "max_drawdown": -0.05990856727708038
+     },
+     {
+      "date": "2026-12-16",
+      "max_drawdown": -0.059908567277080826
+     },
+     {
+      "date": "2026-12-17",
+      "max_drawdown": -0.059908567277080715
+     },
+     {
+      "date": "2026-12-18",
+      "max_drawdown": -0.05990856727708105
+     }
+    ],
+    "rolling_window": 63,
+    "basis": "constant current weights applied to past returns (ex-ante view)"
+   },
+   "concentration": {
+    "hhi": 0.5259885911078723,
+    "effective_n": 1.9011819208734797,
+    "top5": 1.0,
+    "largest": {
+     "symbol": "XLU",
+     "share_of_gross": 0.6139925241142425
+    },
+    "formula": "HHI = sum (|w_i| / sum |w|)^2 ; effective N = 1 / HHI",
+    "risk_hhi": 0.5458378763946059,
+    "largest_risk": {
+     "symbol": "MU",
+     "risk_contribution": 0.6513900201377322
+    }
+   }
+  },
+  "alignment": {
+   "excluded": {},
+   "notes": [],
+   "observations": 252,
+   "window": 252
+  },
+  "windows": [
+   {
+    "window": 60,
+    "status": "OK",
+    "observations": 60,
+    "volatility": 0.07800472636207138,
+    "historical_var_95": 0.008774796116974442,
+    "parametric_var_95": 0.00808254077266132,
+    "historical_var_99": 0.011488042203272035,
+    "historical_es_95": 0.009873752714070209,
+    "max_drawdown": -0.05990856727708116
+   },
+   {
+    "window": 120,
+    "status": "OK",
+    "observations": 120,
+    "volatility": 0.09531076821183507,
+    "historical_var_95": 0.010777671812967482,
+    "parametric_var_95": 0.009875724280732839,
+    "historical_var_99": 0.01423795874600534,
+    "historical_es_95": 0.012427247472120036,
+    "max_drawdown": -0.05990856727708027
+   },
+   {
+    "window": 252,
+    "status": "OK",
+    "observations": 252,
+    "volatility": 0.09576052228640325,
+    "historical_var_95": 0.009817891374979128,
+    "parametric_var_95": 0.009922326016485296,
+    "historical_var_99": 0.012439944962465532,
+    "historical_es_95": 0.011675622087186883,
+    "max_drawdown": -0.059908567277080604
+   }
+  ],
+  "exposure": {
+   "version": "exposure-v1",
+   "taxonomy_version": "tax-test-v1",
+   "dimensions": {
+    "sector": [
+     {
+      "group": "Utilities",
+      "capital_weight": 0.37817420228051285,
+      "gross": 0.37817420228051285,
+      "net": 0.37817420228051285,
+      "risk_contribution": 0.3486099798622679,
+      "members": [
+       "XLU"
+      ]
+     },
+     {
+      "group": "Semiconductors",
+      "capital_weight": 0.25134292174456396,
+      "gross": 0.23775219328281144,
+      "net": 0.23775219328281144,
+      "risk_contribution": 0.6513900201377322,
+      "members": [
+       "MU"
+      ]
+     },
+     {
+      "group": "UNCLASSIFIED",
+      "capital_weight": 0.014249341383650893,
+      "gross": 0.0,
+      "net": 0.0,
+      "risk_contribution": null,
+      "members": [
+       "MU 2027-03-19 P90"
+      ]
+     }
+    ],
+    "industry": [
+     {
+      "group": "UNCLASSIFIED",
+      "capital_weight": 0.6437664654087277,
+      "gross": 0.6159263955633243,
+      "net": 0.6159263955633243,
+      "risk_contribution": 1.0,
+      "members": [
+       "MU",
+       "MU 2027-03-19 P90",
+       "XLU"
+      ]
+     }
+    ],
+    "country": [
+     {
+      "group": "UNCLASSIFIED",
+      "capital_weight": 0.6437664654087277,
+      "gross": 0.6159263955633243,
+      "net": 0.6159263955633243,
+      "risk_contribution": 1.0,
+      "members": [
+       "MU",
+       "MU 2027-03-19 P90",
+       "XLU"
+      ]
+     }
+    ],
+    "asset_class": [
+     {
+      "group": "UNCLASSIFIED",
+      "capital_weight": 0.6437664654087277,
+      "gross": 0.6159263955633243,
+      "net": 0.6159263955633243,
+      "risk_contribution": 1.0,
+      "members": [
+       "MU",
+       "MU 2027-03-19 P90",
+       "XLU"
+      ]
+     }
+    ],
+    "style": [
+     {
+      "group": "UNCLASSIFIED",
+      "capital_weight": 0.6437664654087277,
+      "gross": 0.6159263955633243,
+      "net": 0.6159263955633243,
+      "risk_contribution": 1.0,
+      "members": [
+       "MU",
+       "MU 2027-03-19 P90",
+       "XLU"
+      ]
+     }
+    ],
+    "currency": [
+     {
+      "group": "USD",
+      "capital_weight": 0.6437664654087277,
+      "gross": 0.6159263955633243,
+      "net": 0.6159263955633243,
+      "risk_contribution": 1.0,
+      "members": [
+       "MU",
+       "MU 2027-03-19 P90",
+       "XLU"
+      ]
+     }
+    ],
+    "theme": [
+     {
+      "group": "UNCLASSIFIED",
+      "capital_weight": 0.39242354366416377,
+      "gross": 0.37817420228051285,
+      "net": 0.37817420228051285,
+      "risk_contribution": 0.3486099798622679,
+      "members": [
+       "MU 2027-03-19 P90",
+       "XLU"
+      ]
+     },
+     {
+      "group": "Semiconductor",
+      "capital_weight": 0.25134292174456396,
+      "gross": 0.23775219328281144,
+      "net": 0.23775219328281144,
+      "risk_contribution": 0.6513900201377322,
+      "members": [
+       "MU"
+      ]
+     },
+     {
+      "group": "AI Infrastructure",
+      "capital_weight": 0.25134292174456396,
+      "gross": 0.23775219328281144,
+      "net": 0.23775219328281144,
+      "risk_contribution": 0.6513900201377322,
+      "members": [
+       "MU"
+      ]
+     }
+    ]
+   },
+   "theme_note": "themes are multi-label: a symbol counts fully in each of its themes, so theme rows overlap and must not be added up",
+   "theme_overlap": {
+    "MU": [
+     "Semiconductor",
+     "AI Infrastructure"
+    ]
+   },
+   "unclassified": [
+    "MU 2027-03-19 P90"
+   ],
+   "market_beta_exposure": 0.46687309449591846,
+   "rate_sensitivity_per_100bp": null,
+   "rate_formula": "sum_i e_i b_i, b_i = regression of r_i on the 10Y yield change, per +100 bp (portfolio fractional return)",
+   "classification_sources": [
+    "NOT_CLASSIFIED",
+    "tax.yaml"
+   ],
+   "classification": {
+    "MU": {
+     "sector": "Semiconductors",
+     "themes": [
+      "Semiconductor",
+      "AI Infrastructure"
+     ],
+     "source": "tax.yaml",
+     "updated": "2026-12-23"
+    },
+    "MU 2027-03-19 P90": {
+     "sector": "UNCLASSIFIED",
+     "themes": [],
+     "source": "NOT_CLASSIFIED",
+     "updated": ""
+    },
+    "XLU": {
+     "sector": "Utilities",
+     "themes": [],
+     "source": "tax.yaml",
+     "updated": "2026-12-23"
+    }
+   }
+  },
+  "stress": {
+   "version": "stress-v1",
+   "factors_available": [
+    "SOX"
+   ],
+   "factors_missing": [
+    "NDX",
+    "SPX",
+    "VIX",
+    "US10Y",
+    "USD"
+   ],
+   "window": [
+    "2025-12-31",
+    "2026-12-18"
+   ],
+   "observations": 252,
+   "scenarios": [
+    {
+     "key": "NDX_-5%",
+     "label": "Nasdaq -5%",
+     "method": "FACTOR",
+     "group": "NDX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['NDX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "NDX_-10%",
+     "label": "Nasdaq -10%",
+     "method": "FACTOR",
+     "group": "NDX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['NDX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "NDX_-15%",
+     "label": "Nasdaq -15%",
+     "method": "FACTOR",
+     "group": "NDX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['NDX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "NDX_-20%",
+     "label": "Nasdaq -20%",
+     "method": "FACTOR",
+     "group": "NDX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['NDX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "SPX_-5%",
+     "label": "S&P 500 -5%",
+     "method": "FACTOR",
+     "group": "SPX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['SPX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "SPX_-10%",
+     "label": "S&P 500 -10%",
+     "method": "FACTOR",
+     "group": "SPX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['SPX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "SPX_-15%",
+     "label": "S&P 500 -15%",
+     "method": "FACTOR",
+     "group": "SPX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['SPX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "SPX_-20%",
+     "label": "S&P 500 -20%",
+     "method": "FACTOR",
+     "group": "SPX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['SPX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "SOX_-10%",
+     "label": "SOX -10%",
+     "method": "FACTOR",
+     "group": "SOX",
+     "shocks": {
+      "SOX": -0.1
+     },
+     "overlays": {},
+     "pnl": -0.01829132323472981,
+     "pnl_value": -1026.9287677094478,
+     "liquidity_cost": null,
+     "residual_sd": 0.013585945404286964,
+     "residual_band_95": [
+      -0.04491977622713226,
+      0.008337129757672639
+     ],
+     "implied_factor_moves": {
+      "SOX": -0.1
+     },
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.060433801177976386,
+       "pnl": -0.015189608160202657,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.011100588434288397,
+       "pnl": -0.004197956175981302,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.060433801177976386,
+       "pnl": 0.0010962411014541493,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "sectors": {
+      "Semiconductors": -0.014093367058748509,
+      "Utilities": -0.004197956175981302
+     },
+     "worst_contributors": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.060433801177976386,
+       "pnl": -0.015189608160202657,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.011100588434288397,
+       "pnl": -0.004197956175981302,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.060433801177976386,
+       "pnl": 0.0010962411014541493,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "best_offsets": [
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.060433801177976386,
+       "pnl": 0.0010962411014541493,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "scenario_drawdown": -0.07436155902858788,
+     "flags": [],
+     "notes": [
+      "E[x | F_S = s] = S_xS S_SS^-1 s"
+     ],
+     "status": "OK",
+     "risk_concentration": {
+      "asset_before": {
+       "MU": 0.6800935908006354,
+       "XLU": 0.3199064091993647
+      },
+      "asset_after": {
+       "MU": 0.6633788214377995,
+       "XLU": 0.33662117856220053
+      },
+      "sector_before": {
+       "Semiconductors": 0.6800935908006354,
+       "Utilities": 0.3199064091993647
+      },
+      "sector_after": {
+       "Semiconductors": 0.6633788214377995,
+       "Utilities": 0.33662117856220053
+      }
+     }
+    },
+    {
+     "key": "SOX_-15%",
+     "label": "SOX -15%",
+     "method": "FACTOR",
+     "group": "SOX",
+     "shocks": {
+      "SOX": -0.15
+     },
+     "overlays": {},
+     "pnl": -0.02716994415905619,
+     "pnl_value": -1525.400700427031,
+     "liquidity_cost": null,
+     "residual_sd": 0.013585945404286964,
+     "residual_band_95": [
+      -0.053798397151458635,
+      -0.000541491166653741
+     ],
+     "implied_factor_moves": {
+      "SOX": -0.15
+     },
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.09065070176696456,
+       "pnl": -0.02278441224030398,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.016650882651432594,
+       "pnl": -0.006296934263971952,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.09065070176696456,
+       "pnl": 0.0019114023452197427,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "sectors": {
+      "Semiconductors": -0.020873009895084237,
+      "Utilities": -0.006296934263971952
+     },
+     "worst_contributors": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.09065070176696456,
+       "pnl": -0.02278441224030398,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.016650882651432594,
+       "pnl": -0.006296934263971952,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.09065070176696456,
+       "pnl": 0.0019114023452197427,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "best_offsets": [
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.09065070176696456,
+       "pnl": 0.0019114023452197427,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "scenario_drawdown": -0.08273307801877261,
+     "flags": [],
+     "notes": [
+      "E[x | F_S = s] = S_xS S_SS^-1 s"
+     ],
+     "status": "OK",
+     "risk_concentration": {
+      "asset_before": {
+       "MU": 0.6800935908006354,
+       "XLU": 0.3199064091993647
+      },
+      "asset_after": {
+       "MU": 0.6543488148426176,
+       "XLU": 0.3456511851573824
+      },
+      "sector_before": {
+       "Semiconductors": 0.6800935908006354,
+       "Utilities": 0.3199064091993647
+      },
+      "sector_after": {
+       "Semiconductors": 0.6543488148426176,
+       "Utilities": 0.3456511851573824
+      }
+     }
+    },
+    {
+     "key": "SOX_-20%",
+     "label": "SOX -20%",
+     "method": "FACTOR",
+     "group": "SOX",
+     "shocks": {
+      "SOX": -0.2
+     },
+     "overlays": {},
+     "pnl": -0.03580333103634377,
+     "pnl_value": -2010.1044713504043,
+     "liquidity_cost": null,
+     "residual_sd": 0.013585945404286964,
+     "residual_band_95": [
+      -0.06243178402874622,
+      -0.00917487804394132
+     ],
+     "implied_factor_moves": {
+      "SOX": -0.2
+     },
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.12086760235595277,
+       "pnl": -0.030379216320405314,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.022201176868576793,
+       "pnl": -0.008395912351962603,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.12086760235595277,
+       "pnl": 0.002971797636024149,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "sectors": {
+      "Semiconductors": -0.027407418684381166,
+      "Utilities": -0.008395912351962603
+     },
+     "worst_contributors": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.12086760235595277,
+       "pnl": -0.030379216320405314,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.022201176868576793,
+       "pnl": -0.008395912351962603,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.12086760235595277,
+       "pnl": 0.002971797636024149,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "best_offsets": [
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.12086760235595277,
+       "pnl": 0.002971797636024149,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "scenario_drawdown": -0.09087336949070624,
+     "flags": [],
+     "notes": [
+      "E[x | F_S = s] = S_xS S_SS^-1 s"
+     ],
+     "status": "OK",
+     "risk_concentration": {
+      "asset_before": {
+       "MU": 0.6800935908006354,
+       "XLU": 0.3199064091993647
+      },
+      "asset_after": {
+       "MU": 0.6448276808836924,
+       "XLU": 0.3551723191163077
+      },
+      "sector_before": {
+       "Semiconductors": 0.6800935908006354,
+       "Utilities": 0.3199064091993647
+      },
+      "sector_after": {
+       "Semiconductors": 0.6448276808836924,
+       "Utilities": 0.3551723191163077
+      }
+     }
+    },
+    {
+     "key": "SOX_-30%",
+     "label": "SOX -30%",
+     "method": "FACTOR",
+     "group": "SOX",
+     "shocks": {
+      "SOX": -0.3
+     },
+     "overlays": {},
+     "pnl": -0.05206401457517035,
+     "pnl_value": -2923.027144814227,
+     "liquidity_cost": null,
+     "residual_sd": 0.013585945404286964,
+     "residual_band_95": [
+      -0.0786924675675728,
+      -0.0254355615827679
+     ],
+     "implied_factor_moves": {
+      "SOX": -0.3
+     },
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.18130140353392912,
+       "pnl": -0.04556882448060796,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.03330176530286519,
+       "pnl": -0.012593868527943903,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.18130140353392912,
+       "pnl": 0.0060986784333815144,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "sectors": {
+      "Semiconductors": -0.03947014604722644,
+      "Utilities": -0.012593868527943903
+     },
+     "worst_contributors": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.18130140353392912,
+       "pnl": -0.04556882448060796,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.03330176530286519,
+       "pnl": -0.012593868527943903,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.18130140353392912,
+       "pnl": 0.0060986784333815144,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "best_offsets": [
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.18130140353392912,
+       "pnl": 0.0060986784333815144,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "scenario_drawdown": -0.1062053250048447,
+     "flags": [],
+     "notes": [
+      "E[x | F_S = s] = S_xS S_SS^-1 s"
+     ],
+     "status": "OK",
+     "risk_concentration": {
+      "asset_before": {
+       "MU": 0.6800935908006354,
+       "XLU": 0.3199064091993647
+      },
+      "asset_after": {
+       "MU": 0.6241681164909457,
+       "XLU": 0.3758318835090543
+      },
+      "sector_before": {
+       "Semiconductors": 0.6800935908006354,
+       "Utilities": 0.3199064091993647
+      },
+      "sector_after": {
+       "Semiconductors": 0.6241681164909457,
+       "Utilities": 0.3758318835090543
+      }
+     }
+    },
+    {
+     "key": "VIX_+25%",
+     "label": "VIX +25%",
+     "method": "FACTOR",
+     "group": "VIX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['VIX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "VIX_+50%",
+     "label": "VIX +50%",
+     "method": "FACTOR",
+     "group": "VIX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['VIX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "VIX_+100%",
+     "label": "VIX +100%",
+     "method": "FACTOR",
+     "group": "VIX",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['VIX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "US10Y_+25bp",
+     "label": "US 10Y +25bp",
+     "method": "FACTOR",
+     "group": "US10Y",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['US10Y'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "US10Y_+50bp",
+     "label": "US 10Y +50bp",
+     "method": "FACTOR",
+     "group": "US10Y",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['US10Y'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "US10Y_+100bp",
+     "label": "US 10Y +100bp",
+     "method": "FACTOR",
+     "group": "US10Y",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['US10Y'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "USD_+1%",
+     "label": "USD Index +1%",
+     "method": "FACTOR",
+     "group": "USD",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['USD'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "USD_+3%",
+     "label": "USD Index +3%",
+     "method": "FACTOR",
+     "group": "USD",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['USD'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "USD_+5%",
+     "label": "USD Index +5%",
+     "method": "FACTOR",
+     "group": "USD",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['USD'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "SEMI_CRASH",
+     "label": "\u534a\u5bfc\u4f53\u677f\u5757\u66b4\u8dcc",
+     "method": "FACTOR",
+     "group": "named",
+     "shocks": {
+      "SOX": -0.3,
+      "VIX": 0.6
+     },
+     "overlays": {},
+     "pnl": -0.043127678473962455,
+     "pnl_value": -2421.3149120531493,
+     "liquidity_cost": null,
+     "residual_sd": 0.013585945404286964,
+     "residual_band_95": [
+      -0.0697561314663649,
+      -0.016499225481560006
+     ],
+     "implied_factor_moves": {
+      "SOX": -0.3,
+      "VIX": 0.6
+     },
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.18130140353392912,
+       "pnl": -0.04556882448060796,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.03330176530286519,
+       "pnl": -0.012593868527943903,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.18130140353392912,
+       "pnl": 0.015035014534589403,
+       "iv_shift": 0.36,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "sectors": {
+      "Semiconductors": -0.030533809946018554,
+      "Utilities": -0.012593868527943903
+     },
+     "worst_contributors": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.18130140353392912,
+       "pnl": -0.04556882448060796,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.03330176530286519,
+       "pnl": -0.012593868527943903,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.18130140353392912,
+       "pnl": 0.015035014534589403,
+       "iv_shift": 0.36,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "best_offsets": [
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.18130140353392912,
+       "pnl": 0.015035014534589403,
+       "iv_shift": 0.36,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "scenario_drawdown": -0.09777938723685609,
+     "flags": [
+      "IV_SHIFT_FROM_VIX_ASSUMPTION"
+     ],
+     "notes": [
+      "E[x | F_S = s] = S_xS S_SS^-1 s"
+     ],
+     "status": "PARTIAL",
+     "risk_concentration": {
+      "asset_before": {
+       "MU": 0.6800935908006354,
+       "XLU": 0.3199064091993647
+      },
+      "asset_after": {
+       "MU": 0.6241681164909457,
+       "XLU": 0.3758318835090542
+      },
+      "sector_before": {
+       "Semiconductors": 0.6800935908006354,
+       "Utilities": 0.3199064091993647
+      },
+      "sector_after": {
+       "Semiconductors": 0.6241681164909457,
+       "Utilities": 0.3758318835090542
+      }
+     }
+    },
+    {
+     "key": "AI_VALUATION",
+     "label": "AI \u4f30\u503c\u538b\u7f29",
+     "method": "FACTOR",
+     "group": "named",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['NDX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "TECH_GROWTH_SELLOFF",
+     "label": "\u79d1\u6280\u6210\u957f\u80a1\u629b\u552e",
+     "method": "FACTOR",
+     "group": "named",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['NDX', 'SPX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "LIQUIDITY_SHOCK",
+     "label": "\u6d41\u52a8\u6027\u51b2\u51fb",
+     "method": "FACTOR",
+     "group": "named",
+     "status": "INSUFFICIENT_DATA",
+     "reason": "none of the shocked factors ['SPX', 'VIX'] has aligned history",
+     "pnl": null
+    },
+    {
+     "key": "CORRELATION_BREAKDOWN",
+     "label": "\u76f8\u5173\u6027\u5931\u6548 (\u5168\u90e8\u8d8b\u540c)",
+     "method": "CORRELATION",
+     "group": "named",
+     "theta": 0.5,
+     "formula": "C' = (1 - theta) C + theta 11'",
+     "before": {
+      "var_95_1d": 0.010284127504334502,
+      "volatility_annual": 0.0992522740573968,
+      "risk_contribution": {
+       "MU": 0.6800935908006354,
+       "XLU": 0.3199064091993647
+      },
+      "sector_risk_contribution": {
+       "Semiconductors": 0.6800935908006354,
+       "Utilities": 0.3199064091993647
+      }
+     },
+     "after": {
+      "var_95_1d": 0.011400594501393283,
+      "volatility_annual": 0.11002731436309238,
+      "risk_contribution": {
+       "MU": 0.646547415792834,
+       "XLU": 0.3534525842071659
+      },
+      "sector_risk_contribution": {
+       "Semiconductors": 0.646547415792834,
+       "Utilities": 0.3534525842071659
+      }
+     },
+     "var_change": 0.001116466997058781,
+     "pnl": null,
+     "status": "OK"
+    },
+    {
+     "key": "GFC_2008",
+     "label": "\u56de\u653e 2008 \u91d1\u878d\u5371\u673a",
+     "method": "HISTORICAL",
+     "group": "historical",
+     "shocks": {},
+     "overlays": {},
+     "pnl": 0.0,
+     "pnl_value": 0.0,
+     "liquidity_cost": null,
+     "residual_sd": null,
+     "residual_band_95": null,
+     "implied_factor_moves": {},
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "weight": null,
+       "return": null,
+       "pnl": null,
+       "option": true
+      }
+     ],
+     "sectors": {},
+     "worst_contributors": [],
+     "best_offsets": [],
+     "scenario_drawdown": -0.05711494369043313,
+     "flags": [
+      "NO_SCENARIO_MOVE:MU",
+      "NO_SCENARIO_MOVE:MU 2027-03-19 P90",
+      "NO_SCENARIO_MOVE:XLU"
+     ],
+     "notes": [
+      "actual returns 2008-09-01 -> 2009-03-09"
+     ],
+     "status": "PARTIAL",
+     "proxied": []
+    },
+    {
+     "key": "Q4_2018",
+     "label": "\u56de\u653e 2018 \u56db\u5b63\u5ea6",
+     "method": "HISTORICAL",
+     "group": "historical",
+     "shocks": {},
+     "overlays": {},
+     "pnl": 0.0,
+     "pnl_value": 0.0,
+     "liquidity_cost": null,
+     "residual_sd": null,
+     "residual_band_95": null,
+     "implied_factor_moves": {},
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "weight": null,
+       "return": null,
+       "pnl": null,
+       "option": true
+      }
+     ],
+     "sectors": {},
+     "worst_contributors": [],
+     "best_offsets": [],
+     "scenario_drawdown": -0.05711494369043313,
+     "flags": [
+      "NO_SCENARIO_MOVE:MU",
+      "NO_SCENARIO_MOVE:MU 2027-03-19 P90",
+      "NO_SCENARIO_MOVE:XLU"
+     ],
+     "notes": [
+      "actual returns 2018-10-01 -> 2018-12-24"
+     ],
+     "status": "PARTIAL",
+     "proxied": []
+    },
+    {
+     "key": "COVID_2020",
+     "label": "\u56de\u653e 2020 \u65b0\u51a0\u66b4\u8dcc",
+     "method": "HISTORICAL",
+     "group": "historical",
+     "shocks": {},
+     "overlays": {},
+     "pnl": 0.0,
+     "pnl_value": 0.0,
+     "liquidity_cost": null,
+     "residual_sd": null,
+     "residual_band_95": null,
+     "implied_factor_moves": {},
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "weight": null,
+       "return": null,
+       "pnl": null,
+       "option": true
+      }
+     ],
+     "sectors": {},
+     "worst_contributors": [],
+     "best_offsets": [],
+     "scenario_drawdown": -0.05711494369043313,
+     "flags": [
+      "NO_SCENARIO_MOVE:MU",
+      "NO_SCENARIO_MOVE:MU 2027-03-19 P90",
+      "NO_SCENARIO_MOVE:XLU"
+     ],
+     "notes": [
+      "actual returns 2020-02-19 -> 2020-03-23"
+     ],
+     "status": "PARTIAL",
+     "proxied": []
+    },
+    {
+     "key": "RATES_2022",
+     "label": "\u56de\u653e 2022 \u52a0\u606f\u718a\u5e02",
+     "method": "HISTORICAL",
+     "group": "historical",
+     "shocks": {},
+     "overlays": {},
+     "pnl": 0.0,
+     "pnl_value": 0.0,
+     "liquidity_cost": null,
+     "residual_sd": null,
+     "residual_band_95": null,
+     "implied_factor_moves": {},
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": null,
+       "pnl": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "weight": null,
+       "return": null,
+       "pnl": null,
+       "option": true
+      }
+     ],
+     "sectors": {},
+     "worst_contributors": [],
+     "best_offsets": [],
+     "scenario_drawdown": -0.05711494369043313,
+     "flags": [
+      "NO_SCENARIO_MOVE:MU",
+      "NO_SCENARIO_MOVE:MU 2027-03-19 P90",
+      "NO_SCENARIO_MOVE:XLU"
+     ],
+     "notes": [
+      "actual returns 2022-01-03 -> 2022-10-12"
+     ],
+     "status": "PARTIAL",
+     "proxied": []
+    },
+    {
+     "key": "MEM",
+     "label": "mem",
+     "method": "FACTOR",
+     "group": "custom",
+     "shocks": {
+      "SOX": -0.15
+     },
+     "overlays": {},
+     "pnl": -0.02716994415905619,
+     "pnl_value": -1525.400700427031,
+     "liquidity_cost": null,
+     "residual_sd": 0.013585945404286964,
+     "residual_band_95": [
+      -0.053798397151458635,
+      -0.000541491166653741
+     ],
+     "implied_factor_moves": {
+      "SOX": -0.15
+     },
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.09065070176696456,
+       "pnl": -0.02278441224030398,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.016650882651432594,
+       "pnl": -0.006296934263971952,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.09065070176696456,
+       "pnl": 0.0019114023452197427,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "sectors": {
+      "Semiconductors": -0.020873009895084237,
+      "Utilities": -0.006296934263971952
+     },
+     "worst_contributors": [
+      {
+       "symbol": "MU",
+       "weight": 0.25134292174456396,
+       "return": -0.09065070176696456,
+       "pnl": -0.02278441224030398,
+       "overlay": null
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.37817420228051285,
+       "return": -0.016650882651432594,
+       "pnl": -0.006296934263971952,
+       "overlay": null
+      },
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.09065070176696456,
+       "pnl": 0.0019114023452197427,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "best_offsets": [
+      {
+       "symbol": "MU 2027-03-19 P90",
+       "underlying": "MU",
+       "return": -0.09065070176696456,
+       "pnl": 0.0019114023452197427,
+       "iv_shift": 0.0,
+       "option": true,
+       "method": "Black-Scholes full repricing"
+      }
+     ],
+     "scenario_drawdown": -0.08273307801877261,
+     "flags": [],
+     "notes": [
+      "E[x | F_S = s] = S_xS S_SS^-1 s"
+     ],
+     "status": "OK",
+     "risk_concentration": {
+      "asset_before": {
+       "MU": 0.6800935908006354,
+       "XLU": 0.3199064091993647
+      },
+      "asset_after": {
+       "MU": 0.6543488148426176,
+       "XLU": 0.3456511851573824
+      },
+      "sector_before": {
+       "Semiconductors": 0.6800935908006354,
+       "Utilities": 0.3199064091993647
+      },
+      "sector_after": {
+       "Semiconductors": 0.6543488148426176,
+       "Utilities": 0.3456511851573824
+      }
+     }
+    }
+   ],
+   "method_note": "FACTOR shocks propagate through the joint covariance (conditional expectation), not by adding independent asset drops"
+  },
+  "factors": {
+   "version": "factor-risk-v2",
+   "status": "PARTIAL",
+   "factors": [
+    {
+     "key": "MKT",
+     "label": "Market",
+     "definition": "SPY"
+    }
+   ],
+   "missing_factors": [
+    "MOM",
+    "VAL",
+    "GRO",
+    "QUAL",
+    "LVOL",
+    "SIZE",
+    "SEMI",
+    "TECH",
+    "RATE"
+   ],
+   "unmodelled": [],
+   "exposure": {
+    "MKT": 0.44455670227039246
+   },
+   "risk_contribution": {
+    "MKT": 0.5164311453107304
+   },
+   "return_contribution_annual": {
+    "MKT": 0.07641389459948657
+   },
+   "systematic_volatility": 0.06597028697138504,
+   "residual_volatility": 0.06383683119896764,
+   "residual_share_of_variance": 0.48356885468926963,
+   "factor_correlation": {
+    "MKT": {
+     "MKT": 1.0
+    }
+   },
+   "vif": {
+    "MKT": 0.9999999999999998
+   },
+   "assets": {
+    "MU": {
+     "status": "OK",
+     "beta": {
+      "MKT": 1.3942160680778342
+     },
+     "alpha_daily": -3.4227779959143233e-06,
+     "r2": 0.5329391440639901,
+     "residual_var_daily": 0.00016446805820027226,
+     "n": 252,
+     "unstable_factors": [],
+     "is_factor_etf": false
+    },
+    "XLU": {
+     "status": "OK",
+     "beta": {
+      "MKT": 0.2990123955913655
+     },
+     "alpha_daily": 0.000291846448065181,
+     "r2": 0.15223808556014318,
+     "residual_var_daily": 4.806783037540676e-05,
+     "n": 252,
+     "unstable_factors": [],
+     "is_factor_etf": false
+    }
+   },
+   "rolling": [
+    {
+     "date": "2026-06-25",
+     "exposure": {
+      "MKT": 0.4113781658308312
+     }
+    },
+    {
+     "date": "2026-07-24",
+     "exposure": {
+      "MKT": 0.4258999082680369
+     }
+    },
+    {
+     "date": "2026-08-24",
+     "exposure": {
+      "MKT": 0.438492049314639
+     }
+    },
+    {
+     "date": "2026-09-22",
+     "exposure": {
+      "MKT": 0.4578158248560699
+     }
+    },
+    {
+     "date": "2026-10-21",
+     "exposure": {
+      "MKT": 0.47247799705013865
+     }
+    },
+    {
+     "date": "2026-11-19",
+     "exposure": {
+      "MKT": 0.47415203307960946
+     }
+    },
+    {
+     "date": "2026-12-18",
+     "exposure": {
+      "MKT": 0.48788070326960986
+     }
+    }
+   ],
+   "rolling_window": 126,
+   "rolling_step": 21,
+   "flags": [],
+   "kappa": 0.05,
+   "interpretation": "statistical association on the window, not causation",
+   "pca": {
+    "rule_version": "factor-risk-pca-v1",
+    "status_note": "UNVERIFIED: research only, parameters UNVALIDATED, not investment advice",
+    "model": "pca",
+    "parameters": {
+     "window": 252,
+     "min_obs": 126,
+     "max_k": 6,
+     "k_rule": "eigenvalues above the Marchenko-Pastur edge",
+     "state": "UNVALIDATED"
+    },
+    "stress": [],
+    "stress_note": "NOT_APPLICABLE_STATISTICAL_FACTORS",
+    "status": "OK",
+    "estimation_window": [
+     "2025-12-31",
+     "2026-12-18"
+    ],
+    "observations": 252,
+    "risk": {
+     "status": "OK",
+     "weights": {
+      "MU": 0.3860074758857575,
+      "XLU": 0.6139925241142425
+     },
+     "excluded": [],
+     "predicted_vol": 0.16755338861942054,
+     "factor_vol": 0.14788911479119507,
+     "specific_vol": 0.07875879483668659,
+     "realized_vol": 0.1552426468508903,
+     "realized_observations": 252,
+     "share": {
+      "factor": 0.7790511767177232,
+      "specific": 0.22094882328227683,
+      "market": 0.0,
+      "sector": 0.0,
+      "style": 0.0,
+      "statistical": 0.7790511767177232
+     },
+     "factors": [
+      {
+       "key": "PC1",
+       "label": "\u4e3b\u6210\u5206 1",
+       "group": "STATISTICAL",
+       "exposure": 0.006598545083807309,
+       "factor_vol": 22.412382261979516,
+       "contribution": 0.021871190273723275,
+       "share": 0.7790511767177232
+      }
+     ],
+     "assets": [
+      {
+       "symbol": "MU",
+       "weight": 0.3860074758857575,
+       "beta_market": 0.011627817401141646,
+       "contribution": 0.017939093271493706,
+       "share": 0.6389899931142169,
+       "r_squared": 0.7684179946262686
+      },
+      {
+       "symbol": "XLU",
+       "weight": 0.6139925241142425,
+       "beta_market": 0.0034367204092203476,
+       "contribution": 0.010135044766356863,
+       "share": 0.3610100068857833,
+       "r_squared": 0.4168857020763922
+      }
+     ],
+     "flags": []
+    },
+    "fits": [
+     {
+      "symbol": "MU",
+      "status": "OK",
+      "observations": 252,
+      "alpha_annual": 0.23878625869424097,
+      "r_squared": 0.7684179946262686,
+      "specific_vol": 0.143352979068242,
+      "betas": {
+       "PC1": 0.011627817401141646
+      },
+      "window": [
+       "2026-01-01",
+       "2026-12-18"
+      ]
+     },
+     {
+      "symbol": "XLU",
+      "status": "OK",
+      "observations": 252,
+      "alpha_annual": 0.12494190193586084,
+      "r_squared": 0.4168857020763922,
+      "specific_vol": 0.09127827509652571,
+      "betas": {
+       "PC1": 0.0034367204092203476
+      },
+      "window": [
+       "2026-01-01",
+       "2026-12-18"
+      ]
+     }
+    ],
+    "pca": {
+     "universe": [
+      "SPY",
+      "XLU",
+      "MU"
+     ],
+     "universe_etfs": [
+      "SPY",
+      "XLU"
+     ],
+     "universe_stocks": [
+      "MU"
+     ],
+     "observations": 252,
+     "series": 3,
+     "lambda_plus": 1.2301226521407544,
+     "k": 1,
+     "eigenvalues": [
+      1.9933130105440229,
+      0.7407362912810176,
+      0.2659506981749605
+     ],
+     "explained_by_k": 0.6644376701813409,
+     "components": [
+      {
+       "key": "PC1",
+       "eigenvalue": 1.9933130105440229,
+       "explained": 0.6644376701813409,
+       "spy_corr": 0.8988933829110999,
+       "best_etf": "SPY",
+       "best_etf_corr": 0.8988933829110999,
+       "spanned_by_etfs": true,
+       "top_loadings": [
+        {
+         "series": "SPY",
+         "loading": 0.636678863998882
+        },
+        {
+         "series": "MU",
+         "loading": 0.6208847779859105
+        },
+        {
+         "series": "XLU",
+         "loading": 0.4573205840572672
+        }
+       ]
+      }
+     ]
+    },
+    "flags": []
+   }
+  },
+  "budget": {
+   "version": "budget-v1",
+   "limits": {
+    "version": "budget-v1",
+    "max_asset_risk_contribution": 0.5,
+    "max_sector_risk_contribution": 0.45,
+    "max_theme_exposure": 0.6,
+    "max_volatility": 0.15,
+    "max_drawdown": 0.2,
+    "max_gross": 1.0,
+    "max_net": 1.0,
+    "min_cash": 0.0,
+    "max_beta": 1.3,
+    "max_var_95_1d": 0.025,
+    "near_fraction": 0.9,
+    "hash": "3108947dabb64954"
+   },
+   "label": "user",
+   "checks": [
+    {
+     "object": "MU",
+     "metric": "asset_risk_contribution",
+     "current": 0.6513900201377322,
+     "allowed": 0.5,
+     "status": "BREACH",
+     "contributors": [
+      {
+       "symbol": "MU",
+       "risk_contribution": 0.6513900201377322,
+       "weight": 0.23775219328281144
+      }
+     ],
+     "proposals": [
+      {
+       "action": "scale MU to 66% of its current size; freed weight to cash",
+       "scale": 0.6621093701216888,
+       "feasible": true,
+       "metric_after": 0.5,
+       "weight_changes": {
+        "MU": -0.08033423834327916
+       },
+       "before": {
+        "volatility": 0.09576052228640325,
+        "var_95_1d": 0.0099223260164853,
+        "beta": 0.46687309449591846,
+        "gross": 0.6159263955633243,
+        "net": 0.6159263955633243,
+        "max_risk_contribution": {
+         "symbol": "MU",
+         "value": 0.6513900201377322
+        }
+       },
+       "after": {
+        "volatility": 0.07548426426315771,
+        "var_95_1d": 0.007821380473401267,
+        "beta": 0.3492473328736376,
+        "gross": 0.5355921572200452,
+        "net": 0.5355921572200452,
+        "max_risk_contribution": {
+         "symbol": "MU",
+         "value": 0.5
+        }
+       },
+       "note": "other limits are re-checked separately; scaling one group can raise the risk share of the rest"
+      }
+     ]
+    },
+    {
+     "object": "Semiconductors",
+     "metric": "sector_risk_contribution",
+     "current": 0.6513900201377322,
+     "allowed": 0.45,
+     "status": "BREACH",
+     "contributors": [
+      {
+       "symbol": "MU",
+       "risk_contribution": 0.6513900201377322,
+       "weight": 0.23775219328281144
+      }
+     ],
+     "proposals": [
+      {
+       "action": "scale sector Semiconductors to 58% of its current size; freed weight to cash",
+       "scale": 0.5802695562326381,
+       "feasible": true,
+       "metric_after": 0.45,
+       "weight_changes": {
+        "MU": -0.09979183359325805
+       },
+       "before": {
+        "volatility": 0.09576052228640325,
+        "var_95_1d": 0.0099223260164853,
+        "beta": 0.46687309449591846,
+        "gross": 0.6159263955633243,
+        "net": 0.6159263955633243,
+        "max_risk_contribution": {
+         "symbol": "MU",
+         "value": 0.6513900201377322
+        }
+       },
+       "after": {
+        "volatility": 0.07089924472720706,
+        "var_95_1d": 0.00734629891012834,
+        "beta": 0.32075743233039905,
+        "gross": 0.5161345619700662,
+        "net": 0.5161345619700662,
+        "max_risk_contribution": {
+         "symbol": "XLU",
+         "value": 0.5499999999999999
+        }
+       },
+       "note": "other limits are re-checked separately; scaling one group can raise the risk share of the rest"
+      }
+     ]
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_volatility",
+     "current": 0.09576052228640325,
+     "allowed": 0.15,
+     "status": "WITHIN",
+     "contributors": [
+      {
+       "symbol": "MU",
+       "risk_contribution": 0.6513900201377322,
+       "weight": 0.23775219328281144
+      },
+      {
+       "symbol": "XLU",
+       "risk_contribution": 0.3486099798622679,
+       "weight": 0.37817420228051285
+      }
+     ],
+     "proposals": []
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_beta",
+     "current": 0.46687309449591846,
+     "allowed": 1.3,
+     "status": "WITHIN",
+     "contributors": [
+      {
+       "symbol": "MU",
+       "risk_contribution": 0.6513900201377322,
+       "weight": 0.23775219328281144
+      },
+      {
+       "symbol": "XLU",
+       "risk_contribution": 0.3486099798622679,
+       "weight": 0.37817420228051285
+      }
+     ],
+     "proposals": []
+    },
+    {
+     "object": "portfolio",
+     "metric": "var_95_1d",
+     "current": 0.0099223260164853,
+     "allowed": 0.025,
+     "status": "WITHIN",
+     "contributors": [
+      {
+       "symbol": "MU",
+       "risk_contribution": 0.6513900201377322,
+       "weight": 0.23775219328281144
+      },
+      {
+       "symbol": "XLU",
+       "risk_contribution": 0.3486099798622679,
+       "weight": 0.37817420228051285
+      }
+     ],
+     "proposals": []
+    },
+    {
+     "object": "portfolio",
+     "metric": "gross_exposure",
+     "current": 0.6159263955633243,
+     "allowed": 1.0,
+     "status": "WITHIN",
+     "contributors": [
+      {
+       "symbol": "MU",
+       "risk_contribution": 0.6513900201377322,
+       "weight": 0.23775219328281144
+      },
+      {
+       "symbol": "XLU",
+       "risk_contribution": 0.3486099798622679,
+       "weight": 0.37817420228051285
+      }
+     ],
+     "proposals": []
+    },
+    {
+     "object": "portfolio",
+     "metric": "net_exposure",
+     "current": 0.6159263955633243,
+     "allowed": 1.0,
+     "status": "WITHIN",
+     "contributors": [],
+     "proposals": []
+    },
+    {
+     "object": "portfolio",
+     "metric": "max_drawdown",
+     "current": 0.059908567277080604,
+     "allowed": 0.2,
+     "status": "WITHIN",
+     "contributors": [
+      {
+       "symbol": "MU",
+       "risk_contribution": 0.6513900201377322,
+       "weight": 0.23775219328281144
+      },
+      {
+       "symbol": "XLU",
+       "risk_contribution": 0.3486099798622679,
+       "weight": 0.37817420228051285
+      }
+     ],
+     "proposals": []
+    },
+    {
+     "object": "portfolio",
+     "metric": "cash_reserve",
+     "current": 0.3562335345912723,
+     "allowed": 0.0,
+     "status": "WITHIN",
+     "contributors": [],
+     "proposals": []
+    }
+   ],
+   "breaches": 2,
+   "unknown": 0,
+   "utilization": [
+    {
+     "object": "Semiconductors",
+     "metric": "sector_risk_contribution",
+     "utilization": 1.4475333780838493,
+     "status": "BREACH"
+    },
+    {
+     "object": "MU",
+     "metric": "asset_risk_contribution",
+     "utilization": 1.3027800402754643,
+     "status": "BREACH"
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_volatility",
+     "utilization": 0.638403481909355,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "gross_exposure",
+     "utilization": 0.6159263955633243,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "net_exposure",
+     "utilization": 0.6159263955633243,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "var_95_1d",
+     "utilization": 0.39689304065941194,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_beta",
+     "utilization": 0.35913314961224496,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "max_drawdown",
+     "utilization": 0.299542836385403,
+     "status": "WITHIN"
+    }
+   ],
+   "summary": {
+    "volatility": 0.09576052228640325,
+    "var_95_1d": 0.0099223260164853,
+    "beta": 0.46687309449591846,
+    "gross": 0.6159263955633243,
+    "net": 0.6159263955633243,
+    "max_risk_contribution": {
+     "symbol": "MU",
+     "value": 0.6513900201377322
+    }
+   },
+   "note": "limits are the user's configuration; proposals are simulations, not orders"
+  },
+  "options": {
+   "version": "options-risk-v1",
+   "positions": [
+    {
+     "code": "MU 2027-03-19 P90",
+     "underlying": "MU",
+     "right": "P",
+     "strike": 90.0,
+     "expiry": "2027-03-19",
+     "contracts": 2.0,
+     "multiplier": 100.0,
+     "side": "LONG",
+     "spot": 141.11132015291287,
+     "iv": 0.5,
+     "greeks_source": "MODEL_FROM_IV",
+     "premium_value": 800.0,
+     "notional": 28222.264030582573,
+     "status": "OK",
+     "quote_time": null,
+     "source": "USER_ENTERED",
+     "delta_shares": -5.407245355238044,
+     "dollar_delta": -763.0235304683467,
+     "dollar_gamma_1pct": 70.54094475046098,
+     "vega_per_vol_point": 8.793460236016367,
+     "theta_per_day": -2.4157857791253754
+    }
+   ],
+   "by_underlying": {
+    "MU": {
+     "dollar_delta": -763.0235304683467,
+     "dollar_gamma_1pct": 70.54094475046098,
+     "vega_per_vol_point": 8.793460236016367,
+     "theta_per_day": -2.4157857791253754,
+     "notional": 28222.264030582573,
+     "stock_dollar_delta": 14111.132015291287,
+     "total_dollar_delta": 13348.10848482294,
+     "delta_exposure_of_nav": 0.2377521932828114
+    }
+   },
+   "by_expiry": {
+    "2027-03-19": {
+     "contracts": 2.0,
+     "abs_dollar_delta": 763.0235304683467,
+     "abs_vega": 8.793460236016367,
+     "share_of_abs_delta": 1.0
+    }
+   },
+   "by_strike": {
+    "MU 90": {
+     "contracts": 2.0,
+     "abs_dollar_delta": 763.0235304683467
+    }
+   },
+   "missing": [],
+   "status": "OK",
+   "scenario_grid": {
+    "spot": [
+     -0.2,
+     -0.1,
+     -0.05,
+     0.0,
+     0.05,
+     0.1,
+     0.2
+    ],
+    "iv": [
+     -0.5,
+     -0.25,
+     0.0,
+     0.25,
+     0.5,
+     1.0
+    ],
+    "pnl": [
+     [
+      -0.051070994898831164,
+      -0.048002734596720754,
+      -0.042850208393607654,
+      -0.036477288404676234,
+      -0.029403396480482586,
+      -0.014183073579414507
+     ],
+     [
+      -0.026510043485085642,
+      -0.025632803579187482,
+      -0.02292376377385267,
+      -0.01851684866245354,
+      -0.0128835973863458,
+      0.0006166222616274496
+     ],
+     [
+      -0.013975040265276255,
+      -0.013547335090858,
+      -0.01170534610110935,
+      -0.00819335224762852,
+      -0.0033141233988696756,
+      0.009156448788998873
+     ],
+     [
+      -0.0014152667251488703,
+      -0.0012146083102123023,
+      0.0,
+      0.0027397220940750507,
+      0.006901949172419553,
+      0.01830804341446641
+     ],
+     [
+      0.011150322006466411,
+      0.011241866249745363,
+      0.012023958112204504,
+      0.014124606242382362,
+      0.017630920035303987,
+      0.02797883545003186
+     ],
+     [
+      0.023717160949362555,
+      0.023758062681566276,
+      0.024252536942400326,
+      0.02584084867226639,
+      0.028764234431779594,
+      0.03808946422968718
+     ],
+     [
+      0.048851385738708314,
+      0.04885919664509062,
+      0.049049451321078456,
+      0.049929378395646824,
+      0.05191333011250183,
+      0.05936972470278397
+     ]
+    ],
+    "unit": "fraction of NAV",
+    "status": "OK",
+    "includes": "options fully repriced + stock / ETF in the same underlyings"
+   },
+   "surface_shocks": {
+    "shift": 0.25,
+    "parallel": 0.0027397220940750507,
+    "term_short_end": 0.0013846363852839769,
+    "put_skew": 0.0027397220940750507,
+    "unit": "fraction of NAV"
+   },
+   "note": "exposure is measured by Greeks and full repricing, never by premium value"
+  },
+  "data_quality": {
+   "status": "OK",
+   "symbols": [
+    {
+     "symbol": "MU",
+     "flags": [
+      "CORPORATE_ACTION_ADJUSTED"
+     ],
+     "last_close": 141.11132015291287,
+     "last_date": "2026-12-18",
+     "source": "yahoo (delayed, split + dividend adjusted daily closes)",
+     "excluded": null
+    },
+    {
+     "symbol": "SPY",
+     "flags": [
+      "CORPORATE_ACTION_ADJUSTED"
+     ],
+     "last_close": 119.62090445887434,
+     "last_date": "2026-12-18",
+     "source": "yahoo (delayed, split + dividend adjusted daily closes)",
+     "excluded": null
+    },
+    {
+     "symbol": "XLU",
+     "flags": [
+      "CORPORATE_ACTION_ADJUSTED"
+     ],
+     "last_close": 106.1590685768577,
+     "last_date": "2026-12-18",
+     "source": "yahoo (delayed, split + dividend adjusted daily closes)",
+     "excluded": null
+    }
+   ],
+   "unvalued": [],
+   "unsupported": [],
+   "fetch_failures": {
+    "^NDX": "LookupError: ^NDX: unknown symbol",
+    "^GSPC": "LookupError: ^GSPC: unknown symbol",
+    "^VIX": "LookupError: ^VIX: unknown symbol",
+    "^TNX": "LookupError: ^TNX: unknown symbol",
+    "DX-Y.NYB": "LookupError: DX-Y.NYB: unknown symbol",
+    "IEF": "LookupError: IEF: unknown symbol",
+    "IWF": "LookupError: IWF: unknown symbol",
+    "IWM": "LookupError: IWM: unknown symbol",
+    "MTUM": "LookupError: MTUM: unknown symbol",
+    "QUAL": "LookupError: QUAL: unknown symbol",
+    "SOXX": "LookupError: SOXX: unknown symbol",
+    "USMV": "LookupError: USMV: unknown symbol",
+    "VLUE": "LookupError: VLUE: unknown symbol",
+    "XLK": "LookupError: XLK: unknown symbol",
+    "XLF": "LookupError: XLF: unknown symbol",
+    "XLE": "LookupError: XLE: unknown symbol",
+    "XLV": "LookupError: XLV: unknown symbol",
+    "XLI": "LookupError: XLI: unknown symbol",
+    "XLY": "LookupError: XLY: unknown symbol",
+    "XLP": "LookupError: XLP: unknown symbol",
+    "XLB": "LookupError: XLB: unknown symbol",
+    "XLRE": "LookupError: XLRE: unknown symbol",
+    "XLC": "LookupError: XLC: unknown symbol"
+   },
+   "note": "CORPORATE_ACTION_ADJUSTED = closes are split + dividend adjusted by the source"
+  },
+  "status": "OK",
+  "governance": {
+   "engine_version": "portfolio-risk-v1",
+   "calibration": "UNCALIBRATED",
+   "computed_at": "2026-12-18T22:00:00+00:00",
+   "data_as_of": "2026-12-18",
+   "risk_config": {
+    "version": "risk-config-v1",
+    "confidences": [
+     0.95,
+     0.99
+    ],
+    "horizons": [
+     1,
+     5,
+     10
+    ],
+    "windows": [
+     60,
+     120,
+     252
+    ],
+    "window": 252,
+    "estimator": "LEDOIT_WOLF",
+    "ewma_lambda": 0.94,
+    "mc_sims": 400,
+    "mc_seed": 20261223,
+    "min_obs": 40,
+    "stale_days": 5,
+    "periods_per_year": 252,
+    "benchmark": "SPY",
+    "rolling_drawdown_window": 63,
+    "condition_warn": 1000000.0,
+    "hash": "f0711a6bf0cea722"
+   },
+   "budget_config": {
+    "version": "budget-v1",
+    "max_asset_risk_contribution": 0.5,
+    "max_sector_risk_contribution": 0.45,
+    "max_theme_exposure": 0.6,
+    "max_volatility": 0.15,
+    "max_drawdown": 0.2,
+    "max_gross": 1.0,
+    "max_net": 1.0,
+    "min_cash": 0.0,
+    "max_beta": 1.3,
+    "max_var_95_1d": 0.025,
+    "near_fraction": 0.9,
+    "hash": "3108947dabb64954"
+   },
+   "taxonomy_version": "tax-test-v1",
+   "input_version": "213cb1717cba2f8f",
+   "sources": [
+    "yahoo (delayed, split + dividend adjusted daily closes)"
+   ],
+   "no_execution": "Research only: simulated weights and suggestions for a human decision. Nothing here places orders, rebalances or changes a real portfolio or broker account."
+  },
+  "pending_symbols": []
+ },
+ "whatif": {
+  "version": "whatif-v1",
+  "edits": [
+   {
+    "edit": {
+     "op": "add_weight",
+     "symbol": "NVDA",
+     "weight": 0.02
+    },
+    "status": "APPLIED"
+   }
+  ],
+  "applied": 1,
+  "before": {
+   "status": "OK"
+  },
+  "after": {
+   "status": "OK"
+  },
+  "comparison": {
+   "rows": [
+    {
+     "metric": "volatility",
+     "before": 0.09576052228640325,
+     "after": 0.10041160892651381,
+     "difference": 0.0046510866401105605
+    },
+    {
+     "metric": "beta",
+     "before": 0.46687309449591846,
+     "after": 0.49943139917664564,
+     "difference": 0.03255830468072718
+    },
+    {
+     "metric": "max_drawdown",
+     "before": -0.059908567277080604,
+     "after": -0.06383360191053711,
+     "difference": -0.003925034633456503
+    },
+    {
+     "metric": "gross",
+     "before": 0.6437664654087277,
+     "after": 0.6637664654087277,
+     "difference": 0.020000000000000018
+    },
+    {
+     "metric": "net",
+     "before": 0.6437664654087277,
+     "after": 0.6637664654087277,
+     "difference": 0.020000000000000018
+    },
+    {
+     "metric": "cash_weight",
+     "before": 0.3562335345912723,
+     "after": 0.3362335345912723,
+     "difference": -0.020000000000000018
+    },
+    {
+     "metric": "budget_breaches",
+     "before": 2,
+     "after": 2,
+     "difference": 0
+    },
+    {
+     "metric": "historical_95_1d",
+     "before": 0.009817891374979128,
+     "after": 0.010452229019085145,
+     "difference": 0.0006343376441060172
+    },
+    {
+     "metric": "parametric_95_1d",
+     "before": 0.009922326016485296,
+     "after": 0.010404253191402646,
+     "difference": 0.00048192717491734975
+    },
+    {
+     "metric": "historical_es_95_1d",
+     "before": 0.011675622087186883,
+     "after": 0.012177837192353545,
+     "difference": 0.0005022151051666621
+    },
+    {
+     "metric": "historical_99_1d",
+     "before": 0.012439944962465532,
+     "after": 0.012938156009037131,
+     "difference": 0.0004982110465715991
+    },
+    {
+     "metric": "parametric_99_1d",
+     "before": 0.014033335037094889,
+     "after": 0.014714933837402341,
+     "difference": 0.0006815988003074525
+    },
+    {
+     "metric": "historical_es_99_1d",
+     "before": 0.013771140264496398,
+     "after": 0.014181333630535753,
+     "difference": 0.00041019336603935475
+    }
+   ],
+   "sector_risk": [
+    {
+     "group": "Semiconductors",
+     "gross_before": 0.23775219328281144,
+     "gross_after": 0.25775219328281146,
+     "risk_before": 0.6513900201377322,
+     "risk_after": 0.6722686112414593
+    },
+    {
+     "group": "UNCLASSIFIED",
+     "gross_before": 0.0,
+     "gross_after": 0.0,
+     "risk_before": null,
+     "risk_after": null
+    },
+    {
+     "group": "Utilities",
+     "gross_before": 0.37817420228051285,
+     "gross_after": 0.37817420228051285,
+     "risk_before": 0.3486099798622679,
+     "risk_after": 0.3277313887585407
+    }
+   ],
+   "theme_exposure": [
+    {
+     "group": "AI Infrastructure",
+     "gross_before": 0.23775219328281144,
+     "gross_after": 0.25775219328281146,
+     "risk_before": 0.6513900201377322,
+     "risk_after": 0.6722686112414593
+    },
+    {
+     "group": "Semiconductor",
+     "gross_before": 0.23775219328281144,
+     "gross_after": 0.25775219328281146,
+     "risk_before": 0.6513900201377322,
+     "risk_after": 0.6722686112414593
+    },
+    {
+     "group": "UNCLASSIFIED",
+     "gross_before": 0.37817420228051285,
+     "gross_after": 0.37817420228051285,
+     "risk_before": 0.3486099798622679,
+     "risk_after": 0.3277313887585407
+    }
+   ],
+   "stress": [
+    {
+     "key": "NDX_-5%",
+     "label": "Nasdaq -5%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "NDX_-10%",
+     "label": "Nasdaq -10%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "NDX_-15%",
+     "label": "Nasdaq -15%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "NDX_-20%",
+     "label": "Nasdaq -20%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-5%",
+     "label": "S&P 500 -5%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-10%",
+     "label": "S&P 500 -10%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-15%",
+     "label": "S&P 500 -15%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-20%",
+     "label": "S&P 500 -20%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SOX_-10%",
+     "label": "SOX -10%",
+     "before": -0.01829132323472981,
+     "after": -0.019616187745204166,
+     "difference": -0.0013248645104743557
+    },
+    {
+     "key": "SOX_-15%",
+     "label": "SOX -15%",
+     "before": -0.02716994415905619,
+     "after": -0.02915724092476772,
+     "difference": -0.001987296765711532
+    },
+    {
+     "key": "SOX_-20%",
+     "label": "SOX -20%",
+     "before": -0.03580333103634377,
+     "after": -0.03845306005729248,
+     "difference": -0.0026497290209487115
+    },
+    {
+     "key": "SOX_-30%",
+     "label": "SOX -30%",
+     "before": -0.05206401457517035,
+     "after": -0.05603860810659341,
+     "difference": -0.003974593531423064
+    },
+    {
+     "key": "VIX_+25%",
+     "label": "VIX +25%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "VIX_+50%",
+     "label": "VIX +50%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "VIX_+100%",
+     "label": "VIX +100%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "US10Y_+25bp",
+     "label": "US 10Y +25bp",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "US10Y_+50bp",
+     "label": "US 10Y +50bp",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "US10Y_+100bp",
+     "label": "US 10Y +100bp",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "USD_+1%",
+     "label": "USD Index +1%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "USD_+3%",
+     "label": "USD Index +3%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "USD_+5%",
+     "label": "USD Index +5%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SEMI_CRASH",
+     "label": "\u534a\u5bfc\u4f53\u677f\u5757\u66b4\u8dcc",
+     "before": -0.043127678473962455,
+     "after": -0.047102272005385526,
+     "difference": -0.003974593531423071
+    },
+    {
+     "key": "AI_VALUATION",
+     "label": "AI \u4f30\u503c\u538b\u7f29",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "TECH_GROWTH_SELLOFF",
+     "label": "\u79d1\u6280\u6210\u957f\u80a1\u629b\u552e",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "LIQUIDITY_SHOCK",
+     "label": "\u6d41\u52a8\u6027\u51b2\u51fb",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "CORRELATION_BREAKDOWN",
+     "label": "\u76f8\u5173\u6027\u5931\u6548 (\u5168\u90e8\u8d8b\u540c)",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "GFC_2008",
+     "label": "\u56de\u653e 2008 \u91d1\u878d\u5371\u673a",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "Q4_2018",
+     "label": "\u56de\u653e 2018 \u56db\u5b63\u5ea6",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "COVID_2020",
+     "label": "\u56de\u653e 2020 \u65b0\u51a0\u66b4\u8dcc",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "RATES_2022",
+     "label": "\u56de\u653e 2022 \u52a0\u606f\u718a\u5e02",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "MEM",
+     "label": "mem",
+     "before": -0.02716994415905619,
+     "after": -0.02915724092476772,
+     "difference": -0.001987296765711532
+    }
+   ]
+  },
+  "positions_after": [
+   {
+    "symbol": "MU",
+    "quantity": 100.0,
+    "asset_type": "STOCK"
+   },
+   {
+    "symbol": "XLU",
+    "quantity": 200.0,
+    "asset_type": "STOCK"
+   },
+   {
+    "symbol": "MU 2027-03-19 P90",
+    "quantity": 2.0,
+    "asset_type": "OPTION"
+   },
+   {
+    "symbol": "NVDA",
+    "quantity": 7.615528312768078,
+    "asset_type": "STOCK"
+   }
+  ],
+  "cash_after": {
+   "USD": 18877.141085386742
+  },
+  "original_untouched": true,
+  "note": "simulation on a WHAT_IF copy; the stored portfolio and accounts are unchanged"
+ },
+ "optimize": {
+  "method": "MIN_VARIANCE",
+  "result": {
+   "status": "OK",
+   "method": "MIN_VARIANCE",
+   "flags": [],
+   "violations": [],
+   "weights": {
+    "MU": 0.05901943669103416,
+    "XLU": 0.940980563308966
+   },
+   "cash": 0.0,
+   "changes": {
+    "MU": -0.1923234850535298,
+    "XLU": 0.562806361028453
+   },
+   "before": {
+    "expected_return": 0.06984302411796477,
+    "volatility": 0.09934354825009264,
+    "sharpe": 0.7030453949776213,
+    "var_95_1d": 0.010293584974648955,
+    "cash": 0.3562335345912723,
+    "max_risk_contribution": 0.6701204353941139,
+    "risk_contribution": {
+     "MU": 0.6701204353941139,
+     "XLU": 0.329879564605886
+    },
+    "hhi": 0.5202958695324631,
+    "effective_n": 1.9219833532382222,
+    "turnover": 0.0,
+    "estimated_cost": 0.0,
+    "gross": 0.6295171240250768,
+    "net": 0.6295171240250768
+   },
+   "after": {
+    "expected_return": 0.06174316022162722,
+    "volatility": 0.12245330697345846,
+    "sharpe": 0.5042179892700647,
+    "var_95_1d": 0.012688126636919199,
+    "cash": 0.0,
+    "max_risk_contribution": 0.9372768972311531,
+    "risk_contribution": {
+     "MU": 0.06272310276884682,
+     "XLU": 0.9372768972311531
+    },
+    "hhi": 0.8889277144325854,
+    "effective_n": 1.1249508635674763,
+    "turnover": 0.7551298460819829,
+    "estimated_cost": 0.0007551298460819829,
+    "gross": 1.0000000000000002,
+    "net": 1.0000000000000002
+   },
+   "solver": {
+    "iterations": 56,
+    "objective": 0.015747945722991288,
+    "projected_gradient_residual": 9.793843205385752e-10,
+    "converged": true
+   }
+  },
+  "sensitivity": {
+   "resamples": 12,
+   "mean_abs_weight_change": 0.01623736345170408,
+   "weight_range": {
+    "MU": [
+     0.031443125855544526,
+     0.12042168401576814
+    ],
+    "XLU": [
+     0.879578315984232,
+     0.9685568741444557
+    ]
+   },
+   "stability": "STABLE",
+   "method": "bootstrap of daily return rows (seeded)"
+  },
+  "expected_returns": {
+   "source": "EQUILIBRIUM",
+   "formula": "pi = gamma S w_eq (equal weight)",
+   "note": "no return views: the optimiser is driven by risk"
+  },
+  "covariance": {
+   "estimator": "LEDOIT_WOLF",
+   "shrinkage": 0.02489602623098547,
+   "observations": 252,
+   "flags": []
+  },
+  "excluded": {},
+  "note": "options are held fixed outside the optimiser (non-linear)",
+  "config": {
+   "version": "optimizer-v1",
+   "risk_aversion": 4.0,
+   "expected_returns": "EQUILIBRIUM",
+   "shrinkage_to_mean": 0.7,
+   "risk_free": 0.0,
+   "cost_bps": 10.0,
+   "max_iter": 4000,
+   "tol": 1e-09,
+   "sensitivity_resamples": 12,
+   "sensitivity_seed": 7,
+   "unstable_weight_change": 0.1,
+   "hash": "5777095fbb1d4ea4"
+  },
+  "simulation_only": "target weights are a simulation; nothing is ordered"
+ },
+ "stress": {
+  "scenario": {
+   "key": "CUSTOM",
+   "label": "SOX -20%",
+   "method": "FACTOR",
+   "group": "custom",
+   "shocks": {
+    "SOX": -0.2
+   },
+   "overlays": {},
+   "pnl": -0.03580333103634377,
+   "pnl_value": -2010.1044713504043,
+   "liquidity_cost": null,
+   "residual_sd": 0.013585945404286964,
+   "residual_band_95": [
+    -0.06243178402874622,
+    -0.00917487804394132
+   ],
+   "implied_factor_moves": {
+    "SOX": -0.2
+   },
+   "assets": [
+    {
+     "symbol": "MU",
+     "weight": 0.25134292174456396,
+     "return": -0.12086760235595277,
+     "pnl": -0.030379216320405314,
+     "overlay": null
+    },
+    {
+     "symbol": "XLU",
+     "weight": 0.37817420228051285,
+     "return": -0.022201176868576793,
+     "pnl": -0.008395912351962603,
+     "overlay": null
+    },
+    {
+     "symbol": "MU 2027-03-19 P90",
+     "underlying": "MU",
+     "return": -0.12086760235595277,
+     "pnl": 0.002971797636024149,
+     "iv_shift": 0.0,
+     "option": true,
+     "method": "Black-Scholes full repricing"
+    }
+   ],
+   "sectors": {
+    "Semiconductors": -0.027407418684381166,
+    "Utilities": -0.008395912351962603
+   },
+   "worst_contributors": [
+    {
+     "symbol": "MU",
+     "weight": 0.25134292174456396,
+     "return": -0.12086760235595277,
+     "pnl": -0.030379216320405314,
+     "overlay": null
+    },
+    {
+     "symbol": "XLU",
+     "weight": 0.37817420228051285,
+     "return": -0.022201176868576793,
+     "pnl": -0.008395912351962603,
+     "overlay": null
+    },
+    {
+     "symbol": "MU 2027-03-19 P90",
+     "underlying": "MU",
+     "return": -0.12086760235595277,
+     "pnl": 0.002971797636024149,
+     "iv_shift": 0.0,
+     "option": true,
+     "method": "Black-Scholes full repricing"
+    }
+   ],
+   "best_offsets": [
+    {
+     "symbol": "MU 2027-03-19 P90",
+     "underlying": "MU",
+     "return": -0.12086760235595277,
+     "pnl": 0.002971797636024149,
+     "iv_shift": 0.0,
+     "option": true,
+     "method": "Black-Scholes full repricing"
+    }
+   ],
+   "scenario_drawdown": -0.09087336949070624,
+   "flags": [],
+   "notes": [
+    "E[x | F_S = s] = S_xS S_SS^-1 s"
+   ],
+   "status": "OK",
+   "risk_concentration": {
+    "asset_before": {
+     "MU": 0.6800935908006354,
+     "XLU": 0.3199064091993647
+    },
+    "asset_after": {
+     "MU": 0.6448276808836924,
+     "XLU": 0.3551723191163077
+    },
+    "sector_before": {
+     "Semiconductors": 0.6800935908006354,
+     "Utilities": 0.3199064091993647
+    },
+    "sector_after": {
+     "Semiconductors": 0.6448276808836924,
+     "Utilities": 0.3551723191163077
+    }
+   }
+  },
+  "governance": {
+   "engine_version": "portfolio-risk-v1",
+   "calibration": "UNCALIBRATED",
+   "computed_at": "2026-12-18T22:00:00+00:00",
+   "data_as_of": "2026-12-18",
+   "risk_config": {
+    "version": "risk-config-v1",
+    "confidences": [
+     0.95,
+     0.99
+    ],
+    "horizons": [
+     1,
+     5,
+     10
+    ],
+    "windows": [
+     60,
+     120,
+     252
+    ],
+    "window": 252,
+    "estimator": "LEDOIT_WOLF",
+    "ewma_lambda": 0.94,
+    "mc_sims": 400,
+    "mc_seed": 20261223,
+    "min_obs": 40,
+    "stale_days": 5,
+    "periods_per_year": 252,
+    "benchmark": "SPY",
+    "rolling_drawdown_window": 63,
+    "condition_warn": 1000000.0,
+    "hash": "f0711a6bf0cea722"
+   },
+   "budget_config": {
+    "version": "budget-v1",
+    "max_asset_risk_contribution": 0.5,
+    "max_sector_risk_contribution": 0.45,
+    "max_theme_exposure": 0.6,
+    "max_volatility": 0.15,
+    "max_drawdown": 0.2,
+    "max_gross": 1.0,
+    "max_net": 1.0,
+    "min_cash": 0.0,
+    "max_beta": 1.3,
+    "max_var_95_1d": 0.025,
+    "near_fraction": 0.9,
+    "hash": "3108947dabb64954"
+   },
+   "taxonomy_version": "tax-test-v1",
+   "input_version": "213cb1717cba2f8f",
+   "sources": [
+    "yahoo (delayed, split + dividend adjusted daily closes)"
+   ],
+   "no_execution": "Research only: simulated weights and suggestions for a human decision. Nothing here places orders, rebalances or changes a real portfolio or broker account."
+  }
+ },
+ "coord_overview": {
+  "version": "coordination-v1",
+  "computed_at": "2026-12-18T22:00:00+00:00",
+  "data_as_of": "2026-12-18",
+  "regime": {
+   "regime": "BULL_TREND",
+   "source": "SPY",
+   "cta_regime": "TRENDING",
+   "composite": 0.7,
+   "vol_percentile": 0.5,
+   "date": "2026-12-18",
+   "rule": "regime-map-v1",
+   "limit_changes": [],
+   "checks": [],
+   "stress_frequency": "DAILY"
+  },
+  "no_execution": "Research only: simulated weights and suggestions for a human decision. Nothing here places orders, rebalances or changes a real portfolio or broker account.",
+  "status": "OK",
+  "inputs_version": "7821952a27bbeb3c",
+  "covariance": {
+   "estimator": "LEDOIT_WOLF",
+   "shrinkage": 0.016197496162685603,
+   "observations": 252,
+   "psd": true,
+   "flags": []
+  },
+  "excluded": {},
+  "unmodelled_positions": {},
+  "current_risk": {
+   "summary": {
+    "volatility": 0.09577148979696322,
+    "var_95_1d": 0.00992346242648774,
+    "beta": 0.46687309449591846,
+    "gross": 0.6159263955633243,
+    "net": 0.6159263955633243,
+    "cash": 0.3562335345912723
+   },
+   "risk_contribution": {
+    "MU": 0.6545887362847659,
+    "XLU": 0.34541126371523406,
+    "NVDA": 0.0,
+    "SPY": 0.0
+   },
+   "sector_risk": {
+    "Semiconductors": 0.6545887362847659,
+    "Utilities": 0.34541126371523406,
+    "Index": 0.0
+   },
+   "theme_exposure": {
+    "Semiconductor": 0.23775219328281144,
+    "AI Infrastructure": 0.23775219328281144
+   },
+   "checks": [
+    {
+     "object": "MU",
+     "metric": "asset_risk_contribution",
+     "value": 0.6545887362847659,
+     "limit": 0.5,
+     "status": "BREACH",
+     "lower_bound": false
+    },
+    {
+     "object": "XLU",
+     "metric": "asset_risk_contribution",
+     "value": 0.34541126371523406,
+     "limit": 0.5,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "NVDA",
+     "metric": "asset_risk_contribution",
+     "value": 0.0,
+     "limit": 0.5,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "SPY",
+     "metric": "asset_risk_contribution",
+     "value": 0.0,
+     "limit": 0.5,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "Semiconductors",
+     "metric": "sector_risk_contribution",
+     "value": 0.6545887362847659,
+     "limit": 0.45,
+     "status": "BREACH",
+     "lower_bound": false
+    },
+    {
+     "object": "Utilities",
+     "metric": "sector_risk_contribution",
+     "value": 0.34541126371523406,
+     "limit": 0.45,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "Index",
+     "metric": "sector_risk_contribution",
+     "value": 0.0,
+     "limit": 0.45,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "Semiconductor",
+     "metric": "theme_exposure",
+     "value": 0.23775219328281144,
+     "limit": 0.6,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "AI Infrastructure",
+     "metric": "theme_exposure",
+     "value": 0.23775219328281144,
+     "limit": 0.6,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_volatility",
+     "value": 0.09577148979696322,
+     "limit": 0.15,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_beta",
+     "value": 0.46687309449591846,
+     "limit": 1.3,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "portfolio",
+     "metric": "var_95_1d",
+     "value": 0.00992346242648774,
+     "limit": 0.025,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "portfolio",
+     "metric": "gross_exposure",
+     "value": 0.6159263955633243,
+     "limit": 1.0,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "portfolio",
+     "metric": "net_exposure",
+     "value": 0.6159263955633243,
+     "limit": 1.0,
+     "status": "WITHIN",
+     "lower_bound": false
+    },
+    {
+     "object": "portfolio",
+     "metric": "cash_reserve",
+     "value": 0.3562335345912723,
+     "limit": 0.0,
+     "status": "WITHIN",
+     "lower_bound": true
+    }
+   ],
+   "utilization": [
+    {
+     "object": "Semiconductors",
+     "metric": "sector_risk_contribution",
+     "utilization": 1.4546416361883685,
+     "status": "BREACH"
+    },
+    {
+     "object": "MU",
+     "metric": "asset_risk_contribution",
+     "utilization": 1.3091774725695318,
+     "status": "BREACH"
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_volatility",
+     "utilization": 0.6384765986464215,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "gross_exposure",
+     "utilization": 0.6159263955633243,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "net_exposure",
+     "utilization": 0.6159263955633243,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "var_95_1d",
+     "utilization": 0.39693849705950957,
+     "status": "WITHIN"
+    },
+    {
+     "object": "portfolio",
+     "metric": "portfolio_beta",
+     "utilization": 0.35913314961224496,
+     "status": "WITHIN"
+    }
+   ],
+   "breaches": 2
+  },
+  "instruments": [
+   {
+    "symbol": "MU",
+    "sector": "Semiconductors",
+    "themes": [
+     "Semiconductor",
+     "AI Infrastructure"
+    ],
+    "signals": [
+     {
+      "instrument": "MU",
+      "strategy": "CTA",
+      "family": "TREND",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": 0.8,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-v1",
+      "input_version": "8bd9a11b50a2a3af",
+      "validity": "VALID",
+      "explanation": "CTA ensemble composite +0.70 -> LONG (STRONG), confidence HIGH; regime TRENDING",
+      "risk_context": {
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "atr_pct": null,
+       "hv20": null,
+       "cta_target_weight": 0.15,
+       "cta_binding": "VOL_TARGET",
+       "close": 100.0,
+       "sector": null
+      },
+      "raw": {
+       "symbol": "MU",
+       "date": "2026-12-18",
+       "composite": 0.7,
+       "direction": "LONG",
+       "strength_label": "STRONG",
+       "confidence": 0.8,
+       "confidence_label": "HIGH",
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "close": 100.0,
+       "timeframes": {
+        "1d": 0.7,
+        "4h": 0.5,
+        "1h": 0.5,
+        "30m": 0.4,
+        "15m": 0.4
+       },
+       "position": {
+        "weight": 0.15,
+        "binding": "VOL_TARGET"
+       },
+       "flags": []
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "MU:CTA"
+     },
+     {
+      "instrument": "MU",
+      "strategy": "MTF_1D",
+      "family": "TIMEFRAME",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": null,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "8bd9a11b50a2a3af",
+      "validity": "VALID",
+      "explanation": "1d trend score +0.70 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1d"
+      },
+      "raw": {
+       "timeframe": "1d",
+       "score": 0.7,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "MU:MTF_1D"
+     },
+     {
+      "instrument": "MU",
+      "strategy": "MTF_4H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "8bd9a11b50a2a3af",
+      "validity": "VALID",
+      "explanation": "4h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "4h"
+      },
+      "raw": {
+       "timeframe": "4h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "MU:MTF_4H"
+     },
+     {
+      "instrument": "MU",
+      "strategy": "MTF_1H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "8bd9a11b50a2a3af",
+      "validity": "VALID",
+      "explanation": "1h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1h"
+      },
+      "raw": {
+       "timeframe": "1h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "MU:MTF_1H"
+     },
+     {
+      "instrument": "MU",
+      "strategy": "MTF_30M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "8bd9a11b50a2a3af",
+      "validity": "VALID",
+      "explanation": "30m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "30m"
+      },
+      "raw": {
+       "timeframe": "30m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "MU:MTF_30M"
+     },
+     {
+      "instrument": "MU",
+      "strategy": "MTF_15M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "8bd9a11b50a2a3af",
+      "validity": "VALID",
+      "explanation": "15m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "15m"
+      },
+      "raw": {
+       "timeframe": "15m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "MU:MTF_15M"
+     },
+     {
+      "instrument": "MU",
+      "strategy": "OPTIONS",
+      "family": "OPTIONS",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": null,
+      "model_version": "none",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "no options data: options momentum is UNKNOWN (never assumed bullish or bearish)",
+      "risk_context": {},
+      "raw": {
+       "sentiment": null,
+       "edge": false
+      },
+      "flags": [
+       "MISSING_DATA"
+      ],
+      "kind": "TRADING_SIGNAL",
+      "id": "MU:OPTIONS"
+     },
+     {
+      "instrument": "MU",
+      "strategy": "DCF",
+      "family": "VALUATION",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "LONG",
+      "data_time": null,
+      "model_version": "valuation-v1",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "no valuation (VALUATION_NOT_CONFIGURED)",
+      "risk_context": {},
+      "raw": {},
+      "flags": [
+       "MISSING_DATA"
+      ],
+      "kind": "VALUATION_CONTEXT",
+      "id": "MU:DCF"
+     }
+    ],
+    "consensus": {
+     "version": "consensus-v1",
+     "long_term_trend": {
+      "direction": "BULLISH",
+      "strong": true,
+      "signals": [
+       "MU:CTA",
+       "MU:MTF_1D"
+      ]
+     },
+     "short_term_trend": {
+      "direction": "CONFIRMING",
+      "against": [],
+      "not_confirming": []
+     },
+     "options_confirmation": "UNKNOWN",
+     "fundamental_valuation": "UNKNOWN",
+     "overall_alignment": "MOSTLY_ALIGNED",
+     "signal_agreement": {
+      "rows": [
+       {
+        "signal": "MU:MTF_1D",
+        "horizon": "MEDIUM",
+        "direction": "STRONG_BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "MU:MTF_4H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "MU:MTF_1H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "MU:MTF_30M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "MU:MTF_15M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "MU:OPTIONS",
+        "horizon": "SHORT",
+        "direction": "UNKNOWN",
+        "relation_to_long_term": "UNUSABLE"
+       }
+      ],
+      "agreeing_share": 1.0,
+      "note": "reported for transparency; not a vote"
+     },
+     "signal_conflict": [],
+     "time_horizon_conflict": false,
+     "signal_freshness": [
+      {
+       "signal": "MU:CTA",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "MU:MTF_1D",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "MU:MTF_4H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "MU:MTF_1H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "MU:MTF_30M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "MU:MTF_15M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "MU:OPTIONS",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "MISSING_DATA"
+       ]
+      },
+      {
+       "signal": "MU:DCF",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "MISSING_DATA"
+       ]
+      }
+     ],
+     "data_quality_warnings": [
+      "MU:OPTIONS: UNKNOWN",
+      "MU:DCF: UNKNOWN"
+     ],
+     "stale": [],
+     "unknown": [
+      "MU:OPTIONS",
+      "MU:DCF"
+     ]
+    },
+    "conflicts": [
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "OPTIONS"
+      ],
+      "reason": "MU:OPTIONS is UNKNOWN (MISSING_DATA)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "DCF"
+      ],
+      "reason": "MU:DCF is UNKNOWN (MISSING_DATA)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "cta_close",
+       "risk_close"
+      ],
+      "reason": "prices disagree between sources: {'cta_close': 100.0, 'risk_close': 141.11132015291287}",
+      "severity": "MEDIUM",
+      "handling": "check the data sources before acting",
+      "prices": {
+       "cta_close": 100.0,
+       "risk_close": 141.11132015291287
+      }
+     }
+    ],
+    "sizing": {
+     "symbol": "MU",
+     "status": "REDUCE",
+     "model_target_weight": 0.15,
+     "current_weight": 0.23775219328281144,
+     "risk_allowed_weight": 0.15,
+     "suggested_weight": 0.15,
+     "suggested_change": -0.08775219328281145,
+     "risk_fraction_allowed": 1.0,
+     "conflict_scale": 1.0,
+     "binding_constraints": [],
+     "marginal_risk": {
+      "mcr_before": 0.263681851312014,
+      "volatility": [
+       0.09577148979696322,
+       0.07359723373895444
+      ],
+      "var_95_1d": [
+       0.00992346242648774,
+       0.007625853844920644
+      ],
+      "beta": [
+       0.46687309449591846,
+       0.3383859291006442
+      ],
+      "asset_risk_contribution": [
+       0.6545887362847659,
+       0.4858683420121212
+      ],
+      "sector": "Semiconductors",
+      "sector_risk_contribution": [
+       0.6545887362847659,
+       0.4858683420121212
+      ]
+     },
+     "risk_budget_utilization": [
+      {
+       "object": "MU",
+       "metric": "asset_risk_contribution",
+       "value": 0.4858683420121212,
+       "limit": 0.5,
+       "utilization": 0.9717366840242424,
+       "status": "NEAR"
+      },
+      {
+       "object": "Semiconductors",
+       "metric": "sector_risk_contribution",
+       "value": 0.4858683420121212,
+       "limit": 0.45,
+       "utilization": 1.0797074266936026,
+       "status": "BREACH"
+      },
+      {
+       "object": "Semiconductor",
+       "metric": "theme_exposure",
+       "value": 0.15,
+       "limit": 0.6,
+       "utilization": 0.25,
+       "status": "WITHIN"
+      },
+      {
+       "object": "AI Infrastructure",
+       "metric": "theme_exposure",
+       "value": 0.15,
+       "limit": 0.6,
+       "utilization": 0.25,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_volatility",
+       "value": 0.07359723373895444,
+       "limit": 0.15,
+       "utilization": 0.49064822492636295,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_beta",
+       "value": 0.3383859291006442,
+       "limit": 1.3,
+       "utilization": 0.26029686853895706,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "var_95_1d",
+       "value": 0.007625853844920644,
+       "limit": 0.025,
+       "utilization": 0.30503415379682575,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "gross_exposure",
+       "value": 0.5281742022805128,
+       "limit": 1.0,
+       "utilization": 0.5281742022805128,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "net_exposure",
+       "value": 0.5281742022805128,
+       "limit": 1.0,
+       "utilization": 0.5281742022805128,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "cash_reserve",
+       "value": 0.44398572787408375,
+       "limit": 0.0,
+       "utilization": null,
+       "status": "WITHIN"
+      }
+     ],
+     "explanation": [
+      "model target 15.00% (CTA volatility / ATR sizing), current 23.78%",
+      "reduction / hold: not limited by risk budgets"
+     ],
+     "corr_to_book": 0.31940875125393026,
+     "cta_signal": "MU:CTA"
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "sector": "Semiconductors",
+    "themes": [
+     "Semiconductor",
+     "AI Infrastructure"
+    ],
+    "signals": [
+     {
+      "instrument": "NVDA",
+      "strategy": "CTA",
+      "family": "TREND",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": 0.8,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-v1",
+      "input_version": "d2b5b01803a8f228",
+      "validity": "VALID",
+      "explanation": "CTA ensemble composite +0.70 -> LONG (STRONG), confidence HIGH; regime TRENDING",
+      "risk_context": {
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "atr_pct": null,
+       "hv20": null,
+       "cta_target_weight": 0.15,
+       "cta_binding": "VOL_TARGET",
+       "close": 100.0,
+       "sector": null
+      },
+      "raw": {
+       "symbol": "NVDA",
+       "date": "2026-12-18",
+       "composite": 0.7,
+       "direction": "LONG",
+       "strength_label": "STRONG",
+       "confidence": 0.8,
+       "confidence_label": "HIGH",
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "close": 100.0,
+       "timeframes": {
+        "1d": 0.7,
+        "4h": 0.5,
+        "1h": 0.5,
+        "30m": 0.4,
+        "15m": 0.4
+       },
+       "position": {
+        "weight": 0.15,
+        "binding": "VOL_TARGET"
+       },
+       "flags": []
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "NVDA:CTA"
+     },
+     {
+      "instrument": "NVDA",
+      "strategy": "MTF_1D",
+      "family": "TIMEFRAME",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": null,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "d2b5b01803a8f228",
+      "validity": "VALID",
+      "explanation": "1d trend score +0.70 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1d"
+      },
+      "raw": {
+       "timeframe": "1d",
+       "score": 0.7,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "NVDA:MTF_1D"
+     },
+     {
+      "instrument": "NVDA",
+      "strategy": "MTF_4H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "d2b5b01803a8f228",
+      "validity": "VALID",
+      "explanation": "4h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "4h"
+      },
+      "raw": {
+       "timeframe": "4h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "NVDA:MTF_4H"
+     },
+     {
+      "instrument": "NVDA",
+      "strategy": "MTF_1H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "d2b5b01803a8f228",
+      "validity": "VALID",
+      "explanation": "1h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1h"
+      },
+      "raw": {
+       "timeframe": "1h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "NVDA:MTF_1H"
+     },
+     {
+      "instrument": "NVDA",
+      "strategy": "MTF_30M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "d2b5b01803a8f228",
+      "validity": "VALID",
+      "explanation": "30m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "30m"
+      },
+      "raw": {
+       "timeframe": "30m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "NVDA:MTF_30M"
+     },
+     {
+      "instrument": "NVDA",
+      "strategy": "MTF_15M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "d2b5b01803a8f228",
+      "validity": "VALID",
+      "explanation": "15m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "15m"
+      },
+      "raw": {
+       "timeframe": "15m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "NVDA:MTF_15M"
+     },
+     {
+      "instrument": "NVDA",
+      "strategy": "OPTIONS",
+      "family": "OPTIONS",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": null,
+      "model_version": "none",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "options not requested for this symbol (NOT_REQUESTED)",
+      "risk_context": {},
+      "raw": {
+       "sentiment": null,
+       "edge": false
+      },
+      "flags": [
+       "NOT_REQUESTED"
+      ],
+      "kind": "TRADING_SIGNAL",
+      "id": "NVDA:OPTIONS"
+     },
+     {
+      "instrument": "NVDA",
+      "strategy": "DCF",
+      "family": "VALUATION",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "LONG",
+      "data_time": null,
+      "model_version": "valuation-v1",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "no valuation (NOT_REQUESTED)",
+      "risk_context": {},
+      "raw": {},
+      "flags": [
+       "MISSING_DATA"
+      ],
+      "kind": "VALUATION_CONTEXT",
+      "id": "NVDA:DCF"
+     }
+    ],
+    "consensus": {
+     "version": "consensus-v1",
+     "long_term_trend": {
+      "direction": "BULLISH",
+      "strong": true,
+      "signals": [
+       "NVDA:CTA",
+       "NVDA:MTF_1D"
+      ]
+     },
+     "short_term_trend": {
+      "direction": "CONFIRMING",
+      "against": [],
+      "not_confirming": []
+     },
+     "options_confirmation": "UNKNOWN",
+     "fundamental_valuation": "UNKNOWN",
+     "overall_alignment": "MOSTLY_ALIGNED",
+     "signal_agreement": {
+      "rows": [
+       {
+        "signal": "NVDA:MTF_1D",
+        "horizon": "MEDIUM",
+        "direction": "STRONG_BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "NVDA:MTF_4H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "NVDA:MTF_1H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "NVDA:MTF_30M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "NVDA:MTF_15M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "NVDA:OPTIONS",
+        "horizon": "SHORT",
+        "direction": "UNKNOWN",
+        "relation_to_long_term": "UNUSABLE"
+       }
+      ],
+      "agreeing_share": 1.0,
+      "note": "reported for transparency; not a vote"
+     },
+     "signal_conflict": [],
+     "time_horizon_conflict": false,
+     "signal_freshness": [
+      {
+       "signal": "NVDA:CTA",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "NVDA:MTF_1D",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "NVDA:MTF_4H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "NVDA:MTF_1H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "NVDA:MTF_30M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "NVDA:MTF_15M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "NVDA:OPTIONS",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "NOT_REQUESTED"
+       ]
+      },
+      {
+       "signal": "NVDA:DCF",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "MISSING_DATA"
+       ]
+      }
+     ],
+     "data_quality_warnings": [
+      "NVDA:OPTIONS: UNKNOWN",
+      "NVDA:DCF: UNKNOWN"
+     ],
+     "stale": [],
+     "unknown": [
+      "NVDA:OPTIONS",
+      "NVDA:DCF"
+     ]
+    },
+    "conflicts": [
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "OPTIONS"
+      ],
+      "reason": "NVDA:OPTIONS is UNKNOWN (NOT_REQUESTED)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "DCF"
+      ],
+      "reason": "NVDA:DCF is UNKNOWN (MISSING_DATA)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "cta_close",
+       "risk_close"
+      ],
+      "reason": "prices disagree between sources: {'cta_close': 100.0, 'risk_close': 147.44333794028293}",
+      "severity": "MEDIUM",
+      "handling": "check the data sources before acting",
+      "prices": {
+       "cta_close": 100.0,
+       "risk_close": 147.44333794028293
+      }
+     },
+     {
+      "type": "PORTFOLIO_RISK_CONFLICT",
+      "code": "D",
+      "strategies": [
+       "CTA",
+       "PORTFOLIO_RISK"
+      ],
+      "reason": "NVDA: Semiconductors sector_risk_contribution 0.486 vs limit 0.450",
+      "severity": "HIGH",
+      "handling": "portfolio risk limits take precedence over the new position",
+      "checks": [
+       {
+        "object": "Semiconductors",
+        "metric": "sector_risk_contribution",
+        "value": 0.48586863487794446,
+        "limit": 0.45,
+        "status": "BREACH",
+        "lower_bound": false,
+        "before": 0.4858683420121212
+       }
+      ]
+     }
+    ],
+    "sizing": {
+     "symbol": "NVDA",
+     "status": "NO_NEW_RISK",
+     "model_target_weight": 0.15,
+     "current_weight": 0.0,
+     "risk_allowed_weight": 4.0927261579781767e-13,
+     "suggested_weight": 4.0927261579781767e-13,
+     "suggested_change": 4.0927261579781767e-13,
+     "risk_fraction_allowed": 2.7284841053187847e-12,
+     "conflict_scale": 1.0,
+     "binding_constraints": [
+      {
+       "object": "Semiconductors",
+       "metric": "sector_risk_contribution",
+       "value": 0.48586863487794446,
+       "limit": 0.45,
+       "status": "BREACH",
+       "lower_bound": false,
+       "before": 0.4858683420121212
+      }
+     ],
+     "marginal_risk": {
+      "mcr_before": 0.20031902296053464,
+      "volatility": [
+       0.07359723373895444,
+       0.07359723373903643
+      ],
+      "var_95_1d": [
+       0.007625853844920644,
+       0.00762585384492914
+      ],
+      "beta": [
+       0.3383859291006442,
+       0.33838592910131043
+      ],
+      "asset_risk_contribution": [
+       0.0,
+       1.113969728970385e-12
+      ],
+      "sector": "Semiconductors",
+      "sector_risk_contribution": [
+       0.4858683420121212,
+       0.48586834201292023
+      ]
+     },
+     "risk_budget_utilization": [
+      {
+       "object": "NVDA",
+       "metric": "asset_risk_contribution",
+       "value": 1.113969728970385e-12,
+       "limit": 0.5,
+       "utilization": 2.22793945794077e-12,
+       "status": "WITHIN"
+      },
+      {
+       "object": "Semiconductors",
+       "metric": "sector_risk_contribution",
+       "value": 0.48586834201292023,
+       "limit": 0.45,
+       "utilization": 1.0797074266953783,
+       "status": "BREACH"
+      },
+      {
+       "object": "Semiconductor",
+       "metric": "theme_exposure",
+       "value": 0.15000000000040928,
+       "limit": 0.6,
+       "utilization": 0.2500000000006821,
+       "status": "WITHIN"
+      },
+      {
+       "object": "AI Infrastructure",
+       "metric": "theme_exposure",
+       "value": 0.15000000000040928,
+       "limit": 0.6,
+       "utilization": 0.2500000000006821,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_volatility",
+       "value": 0.07359723373903643,
+       "limit": 0.15,
+       "utilization": 0.4906482249269095,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_beta",
+       "value": 0.33838592910131043,
+       "limit": 1.3,
+       "utilization": 0.26029686853946954,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "var_95_1d",
+       "value": 0.00762585384492914,
+       "limit": 0.025,
+       "utilization": 0.3050341537971656,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "gross_exposure",
+       "value": 0.528174202280922,
+       "limit": 1.0,
+       "utilization": 0.528174202280922,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "net_exposure",
+       "value": 0.528174202280922,
+       "limit": 1.0,
+       "utilization": 0.528174202280922,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "cash_reserve",
+       "value": 0.44398572787367446,
+       "limit": 0.0,
+       "utilization": null,
+       "status": "WITHIN"
+      }
+     ],
+     "explanation": [
+      "model target 15.00% (CTA volatility / ATR sizing), current 0.00%",
+      "no increase fits: Semiconductors sector_risk_contribution 0.486 > 0.450"
+     ],
+     "corr_to_book": 0.6522056349209523,
+     "cta_signal": "NVDA:CTA"
+    }
+   },
+   {
+    "symbol": "SPY",
+    "sector": "Index",
+    "themes": [],
+    "signals": [
+     {
+      "instrument": "SPY",
+      "strategy": "CTA",
+      "family": "TREND",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": 0.8,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-v1",
+      "input_version": "60a252121f32e26e",
+      "validity": "VALID",
+      "explanation": "CTA ensemble composite +0.70 -> LONG (STRONG), confidence HIGH; regime TRENDING",
+      "risk_context": {
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "atr_pct": null,
+       "hv20": null,
+       "cta_target_weight": 0.15,
+       "cta_binding": "VOL_TARGET",
+       "close": 100.0,
+       "sector": null
+      },
+      "raw": {
+       "symbol": "SPY",
+       "date": "2026-12-18",
+       "composite": 0.7,
+       "direction": "LONG",
+       "strength_label": "STRONG",
+       "confidence": 0.8,
+       "confidence_label": "HIGH",
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "close": 100.0,
+       "timeframes": {
+        "1d": 0.7,
+        "4h": 0.5,
+        "1h": 0.5,
+        "30m": 0.4,
+        "15m": 0.4
+       },
+       "position": {
+        "weight": 0.15,
+        "binding": "VOL_TARGET"
+       },
+       "flags": []
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "SPY:CTA"
+     },
+     {
+      "instrument": "SPY",
+      "strategy": "MTF_1D",
+      "family": "TIMEFRAME",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": null,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "60a252121f32e26e",
+      "validity": "VALID",
+      "explanation": "1d trend score +0.70 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1d"
+      },
+      "raw": {
+       "timeframe": "1d",
+       "score": 0.7,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "SPY:MTF_1D"
+     },
+     {
+      "instrument": "SPY",
+      "strategy": "MTF_4H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "60a252121f32e26e",
+      "validity": "VALID",
+      "explanation": "4h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "4h"
+      },
+      "raw": {
+       "timeframe": "4h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "SPY:MTF_4H"
+     },
+     {
+      "instrument": "SPY",
+      "strategy": "MTF_1H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "60a252121f32e26e",
+      "validity": "VALID",
+      "explanation": "1h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1h"
+      },
+      "raw": {
+       "timeframe": "1h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "SPY:MTF_1H"
+     },
+     {
+      "instrument": "SPY",
+      "strategy": "MTF_30M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "60a252121f32e26e",
+      "validity": "VALID",
+      "explanation": "30m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "30m"
+      },
+      "raw": {
+       "timeframe": "30m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "SPY:MTF_30M"
+     },
+     {
+      "instrument": "SPY",
+      "strategy": "MTF_15M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "60a252121f32e26e",
+      "validity": "VALID",
+      "explanation": "15m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "15m"
+      },
+      "raw": {
+       "timeframe": "15m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "SPY:MTF_15M"
+     },
+     {
+      "instrument": "SPY",
+      "strategy": "OPTIONS",
+      "family": "OPTIONS",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": null,
+      "model_version": "none",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "options not requested for this symbol (NOT_REQUESTED)",
+      "risk_context": {},
+      "raw": {
+       "sentiment": null,
+       "edge": false
+      },
+      "flags": [
+       "NOT_REQUESTED"
+      ],
+      "kind": "TRADING_SIGNAL",
+      "id": "SPY:OPTIONS"
+     },
+     {
+      "instrument": "SPY",
+      "strategy": "DCF",
+      "family": "VALUATION",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "LONG",
+      "data_time": null,
+      "model_version": "valuation-v1",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "no valuation (NOT_REQUESTED)",
+      "risk_context": {},
+      "raw": {},
+      "flags": [
+       "MISSING_DATA"
+      ],
+      "kind": "VALUATION_CONTEXT",
+      "id": "SPY:DCF"
+     }
+    ],
+    "consensus": {
+     "version": "consensus-v1",
+     "long_term_trend": {
+      "direction": "BULLISH",
+      "strong": true,
+      "signals": [
+       "SPY:CTA",
+       "SPY:MTF_1D"
+      ]
+     },
+     "short_term_trend": {
+      "direction": "CONFIRMING",
+      "against": [],
+      "not_confirming": []
+     },
+     "options_confirmation": "UNKNOWN",
+     "fundamental_valuation": "UNKNOWN",
+     "overall_alignment": "MOSTLY_ALIGNED",
+     "signal_agreement": {
+      "rows": [
+       {
+        "signal": "SPY:MTF_1D",
+        "horizon": "MEDIUM",
+        "direction": "STRONG_BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "SPY:MTF_4H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "SPY:MTF_1H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "SPY:MTF_30M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "SPY:MTF_15M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "SPY:OPTIONS",
+        "horizon": "SHORT",
+        "direction": "UNKNOWN",
+        "relation_to_long_term": "UNUSABLE"
+       }
+      ],
+      "agreeing_share": 1.0,
+      "note": "reported for transparency; not a vote"
+     },
+     "signal_conflict": [],
+     "time_horizon_conflict": false,
+     "signal_freshness": [
+      {
+       "signal": "SPY:CTA",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "SPY:MTF_1D",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "SPY:MTF_4H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "SPY:MTF_1H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "SPY:MTF_30M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "SPY:MTF_15M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "SPY:OPTIONS",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "NOT_REQUESTED"
+       ]
+      },
+      {
+       "signal": "SPY:DCF",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "MISSING_DATA"
+       ]
+      }
+     ],
+     "data_quality_warnings": [
+      "SPY:OPTIONS: UNKNOWN",
+      "SPY:DCF: UNKNOWN"
+     ],
+     "stale": [],
+     "unknown": [
+      "SPY:OPTIONS",
+      "SPY:DCF"
+     ]
+    },
+    "conflicts": [
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "OPTIONS"
+      ],
+      "reason": "SPY:OPTIONS is UNKNOWN (NOT_REQUESTED)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "DCF"
+      ],
+      "reason": "SPY:DCF is UNKNOWN (MISSING_DATA)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "cta_close",
+       "risk_close"
+      ],
+      "reason": "prices disagree between sources: {'cta_close': 100.0, 'risk_close': 119.62090445887434}",
+      "severity": "MEDIUM",
+      "handling": "check the data sources before acting",
+      "prices": {
+       "cta_close": 100.0,
+       "risk_close": 119.62090445887434
+      }
+     }
+    ],
+    "sizing": {
+     "symbol": "SPY",
+     "status": "INCREASE",
+     "model_target_weight": 0.15,
+     "current_weight": 0.0,
+     "risk_allowed_weight": 0.15,
+     "suggested_weight": 0.15,
+     "suggested_change": 0.15,
+     "risk_fraction_allowed": 1.0,
+     "conflict_scale": 1.0,
+     "binding_constraints": [],
+     "marginal_risk": {
+      "mcr_before": 0.09960958951304952,
+      "volatility": [
+       0.07359723373903643,
+       0.09012942330821683
+      ],
+      "var_95_1d": [
+       0.00762585384492914,
+       0.009338853844878354
+      ],
+      "beta": [
+       0.33838592910131043,
+       0.4883859291013104
+      ],
+      "asset_risk_contribution": [
+       0.0,
+       0.19783942908956903
+      ],
+      "sector": "Index",
+      "sector_risk_contribution": [
+       0.0,
+       0.19783942908956903
+      ]
+     },
+     "risk_budget_utilization": [
+      {
+       "object": "SPY",
+       "metric": "asset_risk_contribution",
+       "value": 0.19783942908956903,
+       "limit": 0.5,
+       "utilization": 0.39567885817913806,
+       "status": "WITHIN"
+      },
+      {
+       "object": "Index",
+       "metric": "sector_risk_contribution",
+       "value": 0.19783942908956903,
+       "limit": 0.45,
+       "utilization": 0.4396431757545978,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_volatility",
+       "value": 0.09012942330821683,
+       "limit": 0.15,
+       "utilization": 0.6008628220547789,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_beta",
+       "value": 0.4883859291013104,
+       "limit": 1.3,
+       "utilization": 0.3756814839240849,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "var_95_1d",
+       "value": 0.009338853844878354,
+       "limit": 0.025,
+       "utilization": 0.3735541537951341,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "gross_exposure",
+       "value": 0.6781742022809221,
+       "limit": 1.0,
+       "utilization": 0.6781742022809221,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "net_exposure",
+       "value": 0.6781742022809221,
+       "limit": 1.0,
+       "utilization": 0.6781742022809221,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "cash_reserve",
+       "value": 0.2939857278736745,
+       "limit": 0.0,
+       "utilization": null,
+       "status": "WITHIN"
+      }
+     ],
+     "explanation": [
+      "model target 15.00% (CTA volatility / ATR sizing), current 0.00%",
+      "full increase fits every budget (asset, sector, theme, portfolio)"
+     ],
+     "corr_to_book": 0.6632697532114054,
+     "cta_signal": "SPY:CTA"
+    }
+   },
+   {
+    "symbol": "XLU",
+    "sector": "Utilities",
+    "themes": [],
+    "signals": [
+     {
+      "instrument": "XLU",
+      "strategy": "CTA",
+      "family": "TREND",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": 0.8,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-v1",
+      "input_version": "f13ac89867a81a80",
+      "validity": "VALID",
+      "explanation": "CTA ensemble composite +0.70 -> LONG (STRONG), confidence HIGH; regime TRENDING",
+      "risk_context": {
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "atr_pct": null,
+       "hv20": null,
+       "cta_target_weight": 0.15,
+       "cta_binding": "VOL_TARGET",
+       "close": 100.0,
+       "sector": null
+      },
+      "raw": {
+       "symbol": "XLU",
+       "date": "2026-12-18",
+       "composite": 0.7,
+       "direction": "LONG",
+       "strength_label": "STRONG",
+       "confidence": 0.8,
+       "confidence_label": "HIGH",
+       "regime": "TRENDING",
+       "vol_percentile": 0.5,
+       "close": 100.0,
+       "timeframes": {
+        "1d": 0.7,
+        "4h": 0.5,
+        "1h": 0.5,
+        "30m": 0.4,
+        "15m": 0.4
+       },
+       "position": {
+        "weight": 0.15,
+        "binding": "VOL_TARGET"
+       },
+       "flags": []
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "XLU:CTA"
+     },
+     {
+      "instrument": "XLU",
+      "strategy": "MTF_1D",
+      "family": "TIMEFRAME",
+      "direction": "STRONG_BULLISH",
+      "strength": 0.7,
+      "score": 0.7,
+      "confidence": null,
+      "horizon": "MEDIUM",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "f13ac89867a81a80",
+      "validity": "VALID",
+      "explanation": "1d trend score +0.70 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1d"
+      },
+      "raw": {
+       "timeframe": "1d",
+       "score": 0.7,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "XLU:MTF_1D"
+     },
+     {
+      "instrument": "XLU",
+      "strategy": "MTF_4H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "f13ac89867a81a80",
+      "validity": "VALID",
+      "explanation": "4h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "4h"
+      },
+      "raw": {
+       "timeframe": "4h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "XLU:MTF_4H"
+     },
+     {
+      "instrument": "XLU",
+      "strategy": "MTF_1H",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.5,
+      "score": 0.5,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "f13ac89867a81a80",
+      "validity": "VALID",
+      "explanation": "1h trend score +0.50 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "1h"
+      },
+      "raw": {
+       "timeframe": "1h",
+       "score": 0.5,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "XLU:MTF_1H"
+     },
+     {
+      "instrument": "XLU",
+      "strategy": "MTF_30M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "f13ac89867a81a80",
+      "validity": "VALID",
+      "explanation": "30m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "30m"
+      },
+      "raw": {
+       "timeframe": "30m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "XLU:MTF_30M"
+     },
+     {
+      "instrument": "XLU",
+      "strategy": "MTF_15M",
+      "family": "TIMEFRAME",
+      "direction": "BULLISH",
+      "strength": 0.4,
+      "score": 0.4,
+      "confidence": null,
+      "horizon": "INTRADAY",
+      "data_time": "2026-12-18",
+      "model_version": "cta-mtf-v1",
+      "input_version": "f13ac89867a81a80",
+      "validity": "VALID",
+      "explanation": "15m trend score +0.40 (EMA spread, TS momentum, channel position)",
+      "risk_context": {
+       "timeframe": "15m"
+      },
+      "raw": {
+       "timeframe": "15m",
+       "score": 0.4,
+       "long_term": null,
+       "short_term": null
+      },
+      "flags": [],
+      "kind": "TRADING_SIGNAL",
+      "id": "XLU:MTF_15M"
+     },
+     {
+      "instrument": "XLU",
+      "strategy": "OPTIONS",
+      "family": "OPTIONS",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "SHORT",
+      "data_time": null,
+      "model_version": "none",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "no options data: options momentum is UNKNOWN (never assumed bullish or bearish)",
+      "risk_context": {},
+      "raw": {
+       "sentiment": null,
+       "edge": false
+      },
+      "flags": [
+       "MISSING_DATA"
+      ],
+      "kind": "TRADING_SIGNAL",
+      "id": "XLU:OPTIONS"
+     },
+     {
+      "instrument": "XLU",
+      "strategy": "DCF",
+      "family": "VALUATION",
+      "direction": "UNKNOWN",
+      "strength": null,
+      "score": null,
+      "confidence": null,
+      "horizon": "LONG",
+      "data_time": null,
+      "model_version": "valuation-v1",
+      "input_version": "none",
+      "validity": "UNKNOWN",
+      "explanation": "no valuation (VALUATION_NOT_CONFIGURED)",
+      "risk_context": {},
+      "raw": {},
+      "flags": [
+       "MISSING_DATA"
+      ],
+      "kind": "VALUATION_CONTEXT",
+      "id": "XLU:DCF"
+     }
+    ],
+    "consensus": {
+     "version": "consensus-v1",
+     "long_term_trend": {
+      "direction": "BULLISH",
+      "strong": true,
+      "signals": [
+       "XLU:CTA",
+       "XLU:MTF_1D"
+      ]
+     },
+     "short_term_trend": {
+      "direction": "CONFIRMING",
+      "against": [],
+      "not_confirming": []
+     },
+     "options_confirmation": "UNKNOWN",
+     "fundamental_valuation": "UNKNOWN",
+     "overall_alignment": "MOSTLY_ALIGNED",
+     "signal_agreement": {
+      "rows": [
+       {
+        "signal": "XLU:MTF_1D",
+        "horizon": "MEDIUM",
+        "direction": "STRONG_BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "XLU:MTF_4H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "XLU:MTF_1H",
+        "horizon": "SHORT",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "XLU:MTF_30M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "XLU:MTF_15M",
+        "horizon": "INTRADAY",
+        "direction": "BULLISH",
+        "relation_to_long_term": "AGREES"
+       },
+       {
+        "signal": "XLU:OPTIONS",
+        "horizon": "SHORT",
+        "direction": "UNKNOWN",
+        "relation_to_long_term": "UNUSABLE"
+       }
+      ],
+      "agreeing_share": 1.0,
+      "note": "reported for transparency; not a vote"
+     },
+     "signal_conflict": [],
+     "time_horizon_conflict": false,
+     "signal_freshness": [
+      {
+       "signal": "XLU:CTA",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "XLU:MTF_1D",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "XLU:MTF_4H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "XLU:MTF_1H",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "XLU:MTF_30M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "XLU:MTF_15M",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "flags": []
+      },
+      {
+       "signal": "XLU:OPTIONS",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "MISSING_DATA"
+       ]
+      },
+      {
+       "signal": "XLU:DCF",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "flags": [
+        "MISSING_DATA"
+       ]
+      }
+     ],
+     "data_quality_warnings": [
+      "XLU:OPTIONS: UNKNOWN",
+      "XLU:DCF: UNKNOWN"
+     ],
+     "stale": [],
+     "unknown": [
+      "XLU:OPTIONS",
+      "XLU:DCF"
+     ]
+    },
+    "conflicts": [
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "OPTIONS"
+      ],
+      "reason": "XLU:OPTIONS is UNKNOWN (MISSING_DATA)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "DCF"
+      ],
+      "reason": "XLU:DCF is UNKNOWN (MISSING_DATA)",
+      "severity": "LOW",
+      "handling": "excluded from confirmation; never shown as current"
+     },
+     {
+      "type": "DATA_CONFLICT",
+      "code": "E",
+      "strategies": [
+       "cta_close",
+       "risk_close"
+      ],
+      "reason": "prices disagree between sources: {'cta_close': 100.0, 'risk_close': 106.1590685768577}",
+      "severity": "MEDIUM",
+      "handling": "check the data sources before acting",
+      "prices": {
+       "cta_close": 100.0,
+       "risk_close": 106.1590685768577
+      }
+     }
+    ],
+    "sizing": {
+     "symbol": "XLU",
+     "status": "REDUCE",
+     "model_target_weight": 0.15,
+     "current_weight": 0.37817420228051285,
+     "risk_allowed_weight": 0.15,
+     "suggested_weight": 0.15,
+     "suggested_change": -0.22817420228051286,
+     "risk_fraction_allowed": 1.0,
+     "conflict_scale": 1.0,
+     "binding_constraints": [],
+     "marginal_risk": {
+      "mcr_before": 0.0930254889306148,
+      "volatility": [
+       0.09012942330821683,
+       0.07122058460952635
+      ],
+      "var_95_1d": [
+       0.009338853844878354,
+       0.007379594875922416
+      ],
+      "beta": [
+       0.4883859291013104,
+       0.4167340775045715
+      ],
+      "asset_risk_contribution": [
+       0.39032580900673186,
+       0.14746863698608015
+      ],
+      "sector": "Utilities",
+      "sector_risk_contribution": [
+       0.39032580900673186,
+       0.14746863698608015
+      ]
+     },
+     "risk_budget_utilization": [
+      {
+       "object": "XLU",
+       "metric": "asset_risk_contribution",
+       "value": 0.14746863698608015,
+       "limit": 0.5,
+       "utilization": 0.2949372739721603,
+       "status": "WITHIN"
+      },
+      {
+       "object": "Utilities",
+       "metric": "sector_risk_contribution",
+       "value": 0.14746863698608015,
+       "limit": 0.45,
+       "utilization": 0.3277080821912892,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_volatility",
+       "value": 0.07122058460952635,
+       "limit": 0.15,
+       "utilization": 0.47480389739684237,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "portfolio_beta",
+       "value": 0.4167340775045715,
+       "limit": 1.3,
+       "utilization": 0.3205646750035165,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "var_95_1d",
+       "value": 0.007379594875922416,
+       "limit": 0.025,
+       "utilization": 0.2951837950368966,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "gross_exposure",
+       "value": 0.4500000000004093,
+       "limit": 1.0,
+       "utilization": 0.4500000000004093,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "net_exposure",
+       "value": 0.4500000000004093,
+       "limit": 1.0,
+       "utilization": 0.4500000000004093,
+       "status": "WITHIN"
+      },
+      {
+       "object": "portfolio",
+       "metric": "cash_reserve",
+       "value": 0.5221599301541874,
+       "limit": 0.0,
+       "utilization": null,
+       "status": "WITHIN"
+      }
+     ],
+     "explanation": [
+      "model target 15.00% (CTA volatility / ATR sizing), current 37.82%",
+      "reduction / hold: not limited by risk budgets"
+     ],
+     "corr_to_book": 0.3607689671460335,
+     "cta_signal": "XLU:CTA"
+    }
+   }
+  ],
+  "sizing_order": [
+   "MU",
+   "NVDA",
+   "SPY",
+   "XLU"
+  ],
+  "plans": [
+   {
+    "name": "KEEP",
+    "description": "no change",
+    "recommended": false,
+    "weight_changes": {},
+    "before": {
+     "volatility": 0.09577148979696322,
+     "var_95_1d": 0.00992346242648774,
+     "beta": 0.46687309449591846,
+     "gross": 0.6159263955633243,
+     "net": 0.6159263955633243,
+     "cash": 0.3562335345912723,
+     "sector_risk": {
+      "Semiconductors": 0.6545887362847659,
+      "Utilities": 0.34541126371523406,
+      "Index": 0.0
+     }
+    },
+    "after": {
+     "volatility": 0.09577148979696322,
+     "var_95_1d": 0.00992346242648774,
+     "beta": 0.46687309449591846,
+     "gross": 0.6159263955633243,
+     "net": 0.6159263955633243,
+     "cash": 0.3562335345912723,
+     "sector_risk": {
+      "Semiconductors": 0.6545887362847659,
+      "Utilities": 0.34541126371523406,
+      "Index": 0.0
+     }
+    },
+    "difference": {
+     "volatility": 0.0,
+     "var_95_1d": 0.0,
+     "beta": 0.0,
+     "gross": 0.0,
+     "net": 0.0,
+     "cash": 0.0
+    },
+    "breaches_after": [
+     {
+      "object": "MU",
+      "metric": "asset_risk_contribution",
+      "value": 0.6545887362847659,
+      "limit": 0.5,
+      "status": "BREACH",
+      "lower_bound": false
+     },
+     {
+      "object": "Semiconductors",
+      "metric": "sector_risk_contribution",
+      "value": 0.6545887362847659,
+      "limit": 0.45,
+      "status": "BREACH",
+      "lower_bound": false
+     }
+    ]
+   },
+   {
+    "name": "RISK_CONSTRAINED_TARGETS",
+    "description": "strategy targets limited by every budget (sequential, see sizing)",
+    "recommended": true,
+    "weight_changes": {
+     "MU": -0.08775219328281145,
+     "SPY": 0.15,
+     "XLU": -0.22817420228051286
+    },
+    "before": {
+     "volatility": 0.09577148979696322,
+     "var_95_1d": 0.00992346242648774,
+     "beta": 0.46687309449591846,
+     "gross": 0.6159263955633243,
+     "net": 0.6159263955633243,
+     "cash": 0.3562335345912723,
+     "sector_risk": {
+      "Semiconductors": 0.6545887362847659,
+      "Utilities": 0.34541126371523406,
+      "Index": 0.0
+     }
+    },
+    "after": {
+     "volatility": 0.07122058460952635,
+     "var_95_1d": 0.007379594875922416,
+     "beta": 0.4167340775045715,
+     "gross": 0.4500000000004093,
+     "net": 0.4500000000004093,
+     "cash": 0.5221599301541874,
+     "sector_risk": {
+      "Semiconductors": 0.5815998234377788,
+      "Utilities": 0.14746863698608015,
+      "Index": 0.27093153957614113
+     }
+    },
+    "difference": {
+     "volatility": -0.02455090518743687,
+     "var_95_1d": -0.0025438675505653242,
+     "beta": -0.050139016991346985,
+     "gross": -0.165926395562915,
+     "net": -0.165926395562915,
+     "cash": 0.16592639556291505
+    },
+    "breaches_after": [
+     {
+      "object": "MU",
+      "metric": "asset_risk_contribution",
+      "value": 0.5815998234363856,
+      "limit": 0.5,
+      "status": "BREACH",
+      "lower_bound": false
+     },
+     {
+      "object": "Semiconductors",
+      "metric": "sector_risk_contribution",
+      "value": 0.5815998234377788,
+      "limit": 0.45,
+      "status": "BREACH",
+      "lower_bound": false
+     }
+    ]
+   },
+   {
+    "name": "UNCONSTRAINED_TARGETS",
+    "description": "CTA targets without the portfolio check - shown to explain the constraints, not recommended",
+    "recommended": false,
+    "weight_changes": {
+     "MU": -0.08775219328281145,
+     "NVDA": 0.15,
+     "SPY": 0.15,
+     "XLU": -0.22817420228051286
+    },
+    "before": {
+     "volatility": 0.09577148979696322,
+     "var_95_1d": 0.00992346242648774,
+     "beta": 0.46687309449591846,
+     "gross": 0.6159263955633243,
+     "net": 0.6159263955633243,
+     "cash": 0.3562335345912723,
+     "sector_risk": {
+      "Semiconductors": 0.6545887362847659,
+      "Utilities": 0.34541126371523406,
+      "Index": 0.0
+     }
+    },
+    "after": {
+     "volatility": 0.1112434245024859,
+     "var_95_1d": 0.011526603017083359,
+     "beta": 0.6609213626093592,
+     "gross": 0.6,
+     "net": 0.6,
+     "cash": 0.3721599301545966,
+     "sector_risk": {
+      "Semiconductors": 0.7423411483907861,
+      "Utilities": 0.08248467670574264,
+      "Index": 0.17517417490347112
+     }
+    },
+    "difference": {
+     "volatility": 0.015471934705522675,
+     "var_95_1d": 0.0016031405905956187,
+     "beta": 0.19404826811344073,
+     "gross": -0.015926395563324314,
+     "net": -0.015926395563324314,
+     "cash": 0.015926395563324258
+    },
+    "breaches_after": [
+     {
+      "object": "Semiconductors",
+      "metric": "sector_risk_contribution",
+      "value": 0.7423411483907861,
+      "limit": 0.45,
+      "status": "BREACH",
+      "lower_bound": false
+     }
+    ]
+   },
+   {
+    "name": "RESTORE_LIMITS",
+    "description": "MU asset_risk_contribution: scale MU to 65% of its current size; freed weight to cash; Semiconductors sector_risk_contribution: scale sector Semiconductors to 57% of its current size; freed weight to cash",
+    "recommended": false,
+    "weight_changes": {
+     "MU": -0.1834151938238099
+    },
+    "before": {
+     "volatility": 0.09577148979696322,
+     "var_95_1d": 0.00992346242648774,
+     "beta": 0.46687309449591846,
+     "gross": 0.6159263955633243,
+     "net": 0.6159263955633243,
+     "cash": 0.3562335345912723,
+     "sector_risk": {
+      "Semiconductors": 0.6545887362847659,
+      "Utilities": 0.34541126371523406,
+      "Index": 0.0
+     }
+    },
+    "after": {
+     "volatility": 0.05351298596330072,
+     "var_95_1d": 0.0055448036431487045,
+     "beta": 0.19831572329842528,
+     "gross": 0.4325112017395144,
+     "net": 0.4325112017395144,
+     "cash": 0.5396487284150822,
+     "sector_risk": {
+      "Semiconductors": 0.1734609929183739,
+      "Utilities": 0.8265390070816262,
+      "Index": 0.0
+     }
+    },
+    "difference": {
+     "volatility": -0.042258503833662496,
+     "var_95_1d": -0.004378658783339036,
+     "beta": -0.2685573711974932,
+     "gross": -0.18341519382380989,
+     "net": -0.18341519382380989,
+     "cash": 0.18341519382380983
+    },
+    "breaches_after": [
+     {
+      "object": "XLU",
+      "metric": "asset_risk_contribution",
+      "value": 0.8265390070816262,
+      "limit": 0.5,
+      "status": "BREACH",
+      "lower_bound": false
+     },
+     {
+      "object": "Utilities",
+      "metric": "sector_risk_contribution",
+      "value": 0.8265390070816262,
+      "limit": 0.45,
+      "status": "BREACH",
+      "lower_bound": false
+     }
+    ]
+   }
+  ],
+  "diversifiers": [
+   {
+    "symbol": "XLU",
+    "sector": "Utilities",
+    "volatility_change_per_1pct": 0.0008784884748440913,
+    "corr_to_book": 0.3194087512539303,
+    "creates_breach": []
+   },
+   {
+    "symbol": "SPY",
+    "sector": "Index",
+    "volatility_change_per_1pct": 0.0010620058169425323,
+    "corr_to_book": 0.7032374516686525,
+    "creates_breach": []
+   },
+   {
+    "symbol": "NVDA",
+    "sector": "Semiconductors",
+    "volatility_change_per_1pct": 0.002184270555354334,
+    "corr_to_book": 0.7032370845282269,
+    "creates_breach": [
+     "Semiconductors sector_risk_contribution"
+    ]
+   },
+   {
+    "symbol": "MU",
+    "sector": "Semiconductors",
+    "volatility_change_per_1pct": 0.0026461231138598384,
+    "corr_to_book": 0.31940875125393026,
+    "creates_breach": [
+     "MU asset_risk_contribution",
+     "Semiconductors sector_risk_contribution"
+    ]
+   }
+  ],
+  "suggestions": [
+   {
+    "symbol": "MU",
+    "action": "REDUCE",
+    "suggested_change": -0.08775219328281145,
+    "suggested_weight": 0.15,
+    "conflicts": [
+     "DATA_CONFLICT"
+    ],
+    "why": [
+     "model target 15.00% (CTA volatility / ATR sizing), current 23.78%",
+     "reduction / hold: not limited by risk budgets"
+    ],
+    "trace": {
+     "signals": [
+      {
+       "id": "MU:CTA",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-v1",
+       "input_version": "8bd9a11b50a2a3af"
+      },
+      {
+       "id": "MU:MTF_1D",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "8bd9a11b50a2a3af"
+      },
+      {
+       "id": "MU:MTF_4H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "8bd9a11b50a2a3af"
+      },
+      {
+       "id": "MU:MTF_1H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "8bd9a11b50a2a3af"
+      },
+      {
+       "id": "MU:MTF_30M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "8bd9a11b50a2a3af"
+      },
+      {
+       "id": "MU:MTF_15M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "8bd9a11b50a2a3af"
+      },
+      {
+       "id": "MU:OPTIONS",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "none",
+       "input_version": "none"
+      },
+      {
+       "id": "MU:DCF",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "valuation-v1",
+       "input_version": "none"
+      }
+     ],
+     "binding_constraints": [],
+     "config": {
+      "coordination": "23bb5b9cebb6056a",
+      "budget": "3108947dabb64954",
+      "regime_map": "regime-risk-v1",
+      "taxonomy": "tax-test-v1",
+      "risk": "f0711a6bf0cea722"
+     }
+    }
+   },
+   {
+    "symbol": "NVDA",
+    "action": "NO_NEW_RISK",
+    "suggested_change": 4.0927261579781767e-13,
+    "suggested_weight": 4.0927261579781767e-13,
+    "conflicts": [
+     "DATA_CONFLICT",
+     "PORTFOLIO_RISK_CONFLICT"
+    ],
+    "why": [
+     "model target 15.00% (CTA volatility / ATR sizing), current 0.00%",
+     "no increase fits: Semiconductors sector_risk_contribution 0.486 > 0.450"
+    ],
+    "trace": {
+     "signals": [
+      {
+       "id": "NVDA:CTA",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-v1",
+       "input_version": "d2b5b01803a8f228"
+      },
+      {
+       "id": "NVDA:MTF_1D",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "d2b5b01803a8f228"
+      },
+      {
+       "id": "NVDA:MTF_4H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "d2b5b01803a8f228"
+      },
+      {
+       "id": "NVDA:MTF_1H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "d2b5b01803a8f228"
+      },
+      {
+       "id": "NVDA:MTF_30M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "d2b5b01803a8f228"
+      },
+      {
+       "id": "NVDA:MTF_15M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "d2b5b01803a8f228"
+      },
+      {
+       "id": "NVDA:OPTIONS",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "none",
+       "input_version": "none"
+      },
+      {
+       "id": "NVDA:DCF",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "valuation-v1",
+       "input_version": "none"
+      }
+     ],
+     "binding_constraints": [
+      {
+       "object": "Semiconductors",
+       "metric": "sector_risk_contribution",
+       "value": 0.48586863487794446,
+       "limit": 0.45,
+       "status": "BREACH",
+       "lower_bound": false,
+       "before": 0.4858683420121212
+      }
+     ],
+     "config": {
+      "coordination": "23bb5b9cebb6056a",
+      "budget": "3108947dabb64954",
+      "regime_map": "regime-risk-v1",
+      "taxonomy": "tax-test-v1",
+      "risk": "f0711a6bf0cea722"
+     }
+    }
+   },
+   {
+    "symbol": "SPY",
+    "action": "INCREASE",
+    "suggested_change": 0.15,
+    "suggested_weight": 0.15,
+    "conflicts": [
+     "DATA_CONFLICT"
+    ],
+    "why": [
+     "model target 15.00% (CTA volatility / ATR sizing), current 0.00%",
+     "full increase fits every budget (asset, sector, theme, portfolio)"
+    ],
+    "trace": {
+     "signals": [
+      {
+       "id": "SPY:CTA",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-v1",
+       "input_version": "60a252121f32e26e"
+      },
+      {
+       "id": "SPY:MTF_1D",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "60a252121f32e26e"
+      },
+      {
+       "id": "SPY:MTF_4H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "60a252121f32e26e"
+      },
+      {
+       "id": "SPY:MTF_1H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "60a252121f32e26e"
+      },
+      {
+       "id": "SPY:MTF_30M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "60a252121f32e26e"
+      },
+      {
+       "id": "SPY:MTF_15M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "60a252121f32e26e"
+      },
+      {
+       "id": "SPY:OPTIONS",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "none",
+       "input_version": "none"
+      },
+      {
+       "id": "SPY:DCF",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "valuation-v1",
+       "input_version": "none"
+      }
+     ],
+     "binding_constraints": [],
+     "config": {
+      "coordination": "23bb5b9cebb6056a",
+      "budget": "3108947dabb64954",
+      "regime_map": "regime-risk-v1",
+      "taxonomy": "tax-test-v1",
+      "risk": "f0711a6bf0cea722"
+     }
+    }
+   },
+   {
+    "symbol": "XLU",
+    "action": "REDUCE",
+    "suggested_change": -0.22817420228051286,
+    "suggested_weight": 0.15,
+    "conflicts": [
+     "DATA_CONFLICT"
+    ],
+    "why": [
+     "model target 15.00% (CTA volatility / ATR sizing), current 37.82%",
+     "reduction / hold: not limited by risk budgets"
+    ],
+    "trace": {
+     "signals": [
+      {
+       "id": "XLU:CTA",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-v1",
+       "input_version": "f13ac89867a81a80"
+      },
+      {
+       "id": "XLU:MTF_1D",
+       "direction": "STRONG_BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "f13ac89867a81a80"
+      },
+      {
+       "id": "XLU:MTF_4H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "f13ac89867a81a80"
+      },
+      {
+       "id": "XLU:MTF_1H",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "f13ac89867a81a80"
+      },
+      {
+       "id": "XLU:MTF_30M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "f13ac89867a81a80"
+      },
+      {
+       "id": "XLU:MTF_15M",
+       "direction": "BULLISH",
+       "validity": "VALID",
+       "data_time": "2026-12-18",
+       "model_version": "cta-mtf-v1",
+       "input_version": "f13ac89867a81a80"
+      },
+      {
+       "id": "XLU:OPTIONS",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "none",
+       "input_version": "none"
+      },
+      {
+       "id": "XLU:DCF",
+       "direction": "UNKNOWN",
+       "validity": "UNKNOWN",
+       "data_time": null,
+       "model_version": "valuation-v1",
+       "input_version": "none"
+      }
+     ],
+     "binding_constraints": [],
+     "config": {
+      "coordination": "23bb5b9cebb6056a",
+      "budget": "3108947dabb64954",
+      "regime_map": "regime-risk-v1",
+      "taxonomy": "tax-test-v1",
+      "risk": "f0711a6bf0cea722"
+     }
+    }
+   }
+  ],
+  "risk_adjustments": [
+   {
+    "object": "MU",
+    "metric": "asset_risk_contribution",
+    "current": 0.6545887362847659,
+    "allowed": 0.5,
+    "proposals": [
+     {
+      "action": "scale MU to 65% of its current size; freed weight to cash",
+      "scale": 0.654887540741602,
+      "feasible": true,
+      "metric_after": 0.49999999999999994,
+      "weight_changes": {
+       "MU": -0.08205124411790901
+      },
+      "before": {
+       "volatility": 0.09577148979696322,
+       "var_95_1d": 0.00992346242648774,
+       "beta": 0.46687309449591846,
+       "gross": 0.6159263955633243,
+       "net": 0.6159263955633243,
+       "max_risk_contribution": {
+        "symbol": "MU",
+        "value": 0.6545887362847659
+       }
+      },
+      "after": {
+       "volatility": 0.07496300856636498,
+       "var_95_1d": 0.007767370022768397,
+       "beta": 0.3467332851137314,
+       "gross": 0.5338751514454153,
+       "net": 0.5338751514454153,
+       "max_risk_contribution": {
+        "symbol": "XLU",
+        "value": 0.5
+       }
+      },
+      "note": "other limits are re-checked separately; scaling one group can raise the risk share of the rest"
+     }
+    ],
+    "contributors": [
+     {
+      "symbol": "MU",
+      "risk_contribution": 0.6545887362847659,
+      "weight": 0.23775219328281144
+     }
+    ]
+   },
+   {
+    "object": "Semiconductors",
+    "metric": "sector_risk_contribution",
+    "current": 0.6545887362847659,
+    "allowed": 0.45,
+    "proposals": [
+     {
+      "action": "scale sector Semiconductors to 57% of its current size; freed weight to cash",
+      "scale": 0.5736571414702945,
+      "feasible": true,
+      "metric_after": 0.45,
+      "weight_changes": {
+       "MU": -0.1013639497059009,
+       "NVDA": 0.0
+      },
+      "before": {
+       "volatility": 0.09577148979696322,
+       "var_95_1d": 0.00992346242648774,
+       "beta": 0.46687309449591846,
+       "gross": 0.6159263955633243,
+       "net": 0.6159263955633243,
+       "max_risk_contribution": {
+        "symbol": "MU",
+        "value": 0.6545887362847659
+       }
+      },
+      "after": {
+       "volatility": 0.07039314588526381,
+       "var_95_1d": 0.007293858952759398,
+       "beta": 0.3184555326806124,
+       "gross": 0.5145624458574234,
+       "net": 0.5145624458574234,
+       "max_risk_contribution": {
+        "symbol": "XLU",
+        "value": 0.5499999999999999
+       }
+      },
+      "note": "other limits are re-checked separately; scaling one group can raise the risk share of the rest"
+     }
+    ],
+    "contributors": [
+     {
+      "symbol": "MU",
+      "risk_contribution": 0.6545887362847659,
+      "weight": 0.23775219328281144
+     },
+     {
+      "symbol": "NVDA",
+      "risk_contribution": 0.0,
+      "weight": 0.0
+     }
+    ]
+   }
+  ],
+  "config": {
+   "coordination": "23bb5b9cebb6056a",
+   "budget": "3108947dabb64954",
+   "regime_map": "regime-risk-v1",
+   "taxonomy": "tax-test-v1",
+   "risk": "f0711a6bf0cea722"
+  },
+  "note": "research output and simulated allocations; the risk engine never reads strategy signals; nothing is ordered",
+  "portfolio": {
+   "id": "my-book",
+   "name": "mine",
+   "kind": "MANUAL",
+   "nav": 56142.945730662825,
+   "cash_weight": 0.3562335345912723
+  },
+  "collecting": {
+   "cta": [],
+   "options": [],
+   "valuation": []
+  },
+  "fetch_errors": {},
+  "universe": [
+   "MU",
+   "XLU",
+   "NVDA",
+   "SPY"
+  ],
+  "detail_symbols": [
+   "MU",
+   "XLU"
+  ]
+ },
+ "coord_whatif": {
+  "version": "strategy-whatif-v1",
+  "edits": [
+   {
+    "edit": {
+     "op": "add_weight",
+     "symbol": "NVDA",
+     "weight": 0.02
+    },
+    "status": "APPLIED"
+   }
+  ],
+  "applied": 1,
+  "before": {
+   "status": "OK"
+  },
+  "after": {
+   "status": "OK"
+  },
+  "comparison": {
+   "rows": [
+    {
+     "metric": "volatility",
+     "before": 0.09576052228640325,
+     "after": 0.10041160892651381,
+     "difference": 0.0046510866401105605
+    },
+    {
+     "metric": "beta",
+     "before": 0.46687309449591846,
+     "after": 0.49943139917664564,
+     "difference": 0.03255830468072718
+    },
+    {
+     "metric": "max_drawdown",
+     "before": -0.059908567277080604,
+     "after": -0.06383360191053711,
+     "difference": -0.003925034633456503
+    },
+    {
+     "metric": "gross",
+     "before": 0.6437664654087277,
+     "after": 0.6637664654087277,
+     "difference": 0.020000000000000018
+    },
+    {
+     "metric": "net",
+     "before": 0.6437664654087277,
+     "after": 0.6637664654087277,
+     "difference": 0.020000000000000018
+    },
+    {
+     "metric": "cash_weight",
+     "before": 0.3562335345912723,
+     "after": 0.3362335345912723,
+     "difference": -0.020000000000000018
+    },
+    {
+     "metric": "budget_breaches",
+     "before": 2,
+     "after": 2,
+     "difference": 0
+    },
+    {
+     "metric": "historical_95_1d",
+     "before": 0.009817891374979128,
+     "after": 0.010452229019085145,
+     "difference": 0.0006343376441060172
+    },
+    {
+     "metric": "parametric_95_1d",
+     "before": 0.009922326016485296,
+     "after": 0.010404253191402646,
+     "difference": 0.00048192717491734975
+    },
+    {
+     "metric": "historical_es_95_1d",
+     "before": 0.011675622087186883,
+     "after": 0.012177837192353545,
+     "difference": 0.0005022151051666621
+    },
+    {
+     "metric": "historical_99_1d",
+     "before": 0.012439944962465532,
+     "after": 0.012938156009037131,
+     "difference": 0.0004982110465715991
+    },
+    {
+     "metric": "parametric_99_1d",
+     "before": 0.014033335037094889,
+     "after": 0.014714933837402341,
+     "difference": 0.0006815988003074525
+    },
+    {
+     "metric": "historical_es_99_1d",
+     "before": 0.013771140264496398,
+     "after": 0.014181333630535753,
+     "difference": 0.00041019336603935475
+    }
+   ],
+   "sector_risk": [
+    {
+     "group": "Semiconductors",
+     "gross_before": 0.23775219328281144,
+     "gross_after": 0.25775219328281146,
+     "risk_before": 0.6513900201377322,
+     "risk_after": 0.6722686112414593
+    },
+    {
+     "group": "UNCLASSIFIED",
+     "gross_before": 0.0,
+     "gross_after": 0.0,
+     "risk_before": null,
+     "risk_after": null
+    },
+    {
+     "group": "Utilities",
+     "gross_before": 0.37817420228051285,
+     "gross_after": 0.37817420228051285,
+     "risk_before": 0.3486099798622679,
+     "risk_after": 0.3277313887585407
+    }
+   ],
+   "theme_exposure": [
+    {
+     "group": "AI Infrastructure",
+     "gross_before": 0.23775219328281144,
+     "gross_after": 0.25775219328281146,
+     "risk_before": 0.6513900201377322,
+     "risk_after": 0.6722686112414593
+    },
+    {
+     "group": "Semiconductor",
+     "gross_before": 0.23775219328281144,
+     "gross_after": 0.25775219328281146,
+     "risk_before": 0.6513900201377322,
+     "risk_after": 0.6722686112414593
+    },
+    {
+     "group": "UNCLASSIFIED",
+     "gross_before": 0.37817420228051285,
+     "gross_after": 0.37817420228051285,
+     "risk_before": 0.3486099798622679,
+     "risk_after": 0.3277313887585407
+    }
+   ],
+   "stress": [
+    {
+     "key": "NDX_-5%",
+     "label": "Nasdaq -5%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "NDX_-10%",
+     "label": "Nasdaq -10%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "NDX_-15%",
+     "label": "Nasdaq -15%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "NDX_-20%",
+     "label": "Nasdaq -20%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-5%",
+     "label": "S&P 500 -5%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-10%",
+     "label": "S&P 500 -10%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-15%",
+     "label": "S&P 500 -15%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SPX_-20%",
+     "label": "S&P 500 -20%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SOX_-10%",
+     "label": "SOX -10%",
+     "before": -0.01829132323472981,
+     "after": -0.019616187745204166,
+     "difference": -0.0013248645104743557
+    },
+    {
+     "key": "SOX_-15%",
+     "label": "SOX -15%",
+     "before": -0.02716994415905619,
+     "after": -0.02915724092476772,
+     "difference": -0.001987296765711532
+    },
+    {
+     "key": "SOX_-20%",
+     "label": "SOX -20%",
+     "before": -0.03580333103634377,
+     "after": -0.03845306005729248,
+     "difference": -0.0026497290209487115
+    },
+    {
+     "key": "SOX_-30%",
+     "label": "SOX -30%",
+     "before": -0.05206401457517035,
+     "after": -0.05603860810659341,
+     "difference": -0.003974593531423064
+    },
+    {
+     "key": "VIX_+25%",
+     "label": "VIX +25%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "VIX_+50%",
+     "label": "VIX +50%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "VIX_+100%",
+     "label": "VIX +100%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "US10Y_+25bp",
+     "label": "US 10Y +25bp",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "US10Y_+50bp",
+     "label": "US 10Y +50bp",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "US10Y_+100bp",
+     "label": "US 10Y +100bp",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "USD_+1%",
+     "label": "USD Index +1%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "USD_+3%",
+     "label": "USD Index +3%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "USD_+5%",
+     "label": "USD Index +5%",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "SEMI_CRASH",
+     "label": "\u534a\u5bfc\u4f53\u677f\u5757\u66b4\u8dcc",
+     "before": -0.043127678473962455,
+     "after": -0.047102272005385526,
+     "difference": -0.003974593531423071
+    },
+    {
+     "key": "AI_VALUATION",
+     "label": "AI \u4f30\u503c\u538b\u7f29",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "TECH_GROWTH_SELLOFF",
+     "label": "\u79d1\u6280\u6210\u957f\u80a1\u629b\u552e",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "LIQUIDITY_SHOCK",
+     "label": "\u6d41\u52a8\u6027\u51b2\u51fb",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "CORRELATION_BREAKDOWN",
+     "label": "\u76f8\u5173\u6027\u5931\u6548 (\u5168\u90e8\u8d8b\u540c)",
+     "before": null,
+     "after": null,
+     "difference": null
+    },
+    {
+     "key": "GFC_2008",
+     "label": "\u56de\u653e 2008 \u91d1\u878d\u5371\u673a",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "Q4_2018",
+     "label": "\u56de\u653e 2018 \u56db\u5b63\u5ea6",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "COVID_2020",
+     "label": "\u56de\u653e 2020 \u65b0\u51a0\u66b4\u8dcc",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "RATES_2022",
+     "label": "\u56de\u653e 2022 \u52a0\u606f\u718a\u5e02",
+     "before": 0.0,
+     "after": 0.0,
+     "difference": 0.0
+    },
+    {
+     "key": "MEM",
+     "label": "mem",
+     "before": -0.02716994415905619,
+     "after": -0.02915724092476772,
+     "difference": -0.001987296765711532
+    }
+   ]
+  },
+  "positions_after": [
+   {
+    "symbol": "MU",
+    "quantity": 100.0,
+    "asset_type": "STOCK"
+   },
+   {
+    "symbol": "XLU",
+    "quantity": 200.0,
+    "asset_type": "STOCK"
+   },
+   {
+    "symbol": "MU 2027-03-19 P90",
+    "quantity": 2.0,
+    "asset_type": "OPTION"
+   },
+   {
+    "symbol": "NVDA",
+    "quantity": 7.615528312768078,
+    "asset_type": "STOCK"
+   }
+  ],
+  "cash_after": {
+   "USD": 18877.141085386742
+  },
+  "original_untouched": true,
+  "note": "simulation on a WHAT_IF copy; the stored portfolio and accounts are unchanged",
+  "translations": [],
+  "strategy_alignment": {
+   "before": {
+    "cta_alignment": 1.0,
+    "mtf_alignment": 1.0,
+    "covered_weight": 0.6295171240250768,
+    "rows": [
+     {
+      "symbol": "MU",
+      "weight": 0.25134292174456396,
+      "cta": "STRONG_BULLISH",
+      "mtf_share": 1.0
+     },
+     {
+      "symbol": "XLU",
+      "weight": 0.37817420228051285,
+      "cta": "STRONG_BULLISH",
+      "mtf_share": 1.0
+     },
+     {
+      "symbol": "MU 2027-03-19 P90",
+      "weight": 0.014249341383650893,
+      "cta": null
+     }
+    ]
+   },
+   "after": {
+    "cta_alignment": 1.0,
+    "mtf_alignment": 1.0,
+    "covered_weight": 0.6495171240250768,
+    "rows": [
+     {
+      "symbol": "MU",
+      "weight": 0.25134292174456396,
+      "cta": "STRONG_BULLISH",
+      "mtf_share": 1.0
+     },
+     {
+      "symbol": "XLU",
+      "weight": 0.37817420228051285,
+      "cta": "STRONG_BULLISH",
+      "mtf_share": 1.0
+     },
+     {
+      "symbol": "MU 2027-03-19 P90",
+      "weight": 0.014249341383650893,
+      "cta": null
+     },
+     {
+      "symbol": "NVDA",
+      "weight": 0.02,
+      "cta": "STRONG_BULLISH",
+      "mtf_share": 1.0
+     }
+    ]
+   },
+   "difference": {
+    "cta_alignment": 0.0,
+    "mtf_alignment": 0.0
+   }
+  },
+  "options_exposure": {
+   "before": {
+    "MU": {
+     "total_dollar_delta": 13348.10848482294,
+     "dollar_gamma_1pct": 70.54094475046098,
+     "vega_per_vol_point": 8.793460236016367,
+     "theta_per_day": -2.4157857791253754
+    }
+   },
+   "after": {
+    "MU": {
+     "total_dollar_delta": 13348.10848482294,
+     "dollar_gamma_1pct": 70.54094475046098,
+     "vega_per_vol_point": 8.793460236016367,
+     "theta_per_day": -2.4157857791253754
+    }
+   }
+  }
+ }
+}

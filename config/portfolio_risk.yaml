@@ -1,0 +1,86 @@
+# Phase 11 portfolio risk + strategy coordination settings (configuration, not code).
+# Read by pqp.services.portfolio_risk / pqp.services.coordination at start-up, read-only.
+# Every block carries a version; hashes of the parsed values are written into each result.
+# Nothing here is a recommendation: the limits are the USER's risk budget, the example
+# portfolio is a MODEL portfolio for exploring the tools (not a holding, not advice).
+version: portfolio-risk-config-v1
+
+risk:  # Module 3 (RiskConfig)
+  version: risk-config-v1
+  window: 252
+  windows: [60, 120, 252]
+  confidences: [0.95, 0.99]
+  horizons: [1, 5, 10]
+  estimator: LEDOIT_WOLF  # SAMPLE | LEDOIT_WOLF | EWMA
+  mc_sims: 10000
+  mc_seed: 20261223
+  min_obs: 40
+  stale_days: 5
+  benchmark: SPY
+
+budget:  # Module 6 (BudgetConfig). Remove a key (or set null) to switch that check off.
+  version: budget-user-v2  # 2026-12-23: user's loss limit 4%-5% of capital (P11-I7)
+  max_asset_risk_contribution: 0.25
+  max_sector_risk_contribution: 0.45
+  max_theme_exposure: 0.60
+  max_volatility: 0.15
+  # user decision 2026-12-23: the whole portfolio may lose at most 5% from its peak; warn at 4%.
+  # Measured on the current holdings over the risk window (ex-ante, see risk.drawdown.basis).
+  max_drawdown: 0.05
+  drawdown_warning: 0.04
+  max_gross: 1.0
+  max_net: 1.0
+  min_cash: 0.0
+  max_beta: 1.3
+  max_var_95_1d: 0.025
+  near_fraction: 0.9
+
+optimizer:  # Module 7
+  version: optimizer-v1
+  risk_aversion: 4.0
+  expected_returns: EQUILIBRIUM  # no return views by default
+  cost_bps: 10.0
+
+regime_map:  # 11.6: multiplies the limits above; adds review checks; never sets a position
+  version: regime-risk-v1
+  rules:
+    BULL_TREND: {note: normal limits}
+    BEAR_TREND: {volatility_target_scale: 0.8, budget_scale: 0.8, simulate_derisking: true, note: re-check long risk, drawdown and correlation}
+    SIDEWAYS: {check_whipsaw_turnover: true, note: whipsaw risk - check turnover and costs}
+    HIGH_VOLATILITY: {volatility_target_scale: 0.75, budget_scale: 0.8, check_high_beta_concentration: true, stress_frequency: INTRADAY, note: lower volatility target and budgets}
+    LOW_VOLATILITY: {note: volatility may be under-estimated}
+    TRANSITION: {volatility_target_scale: 0.9, budget_scale: 0.9, note: direction unclear}
+
+coordination:  # 11.2-11.5 (CoordinationConfig)
+  version: coordination-config-v1
+  directional_threshold: 0.2
+  strong_threshold: 0.6
+  timing_conflict_scale: 0.5
+  confirmation_conflict_scale: 1.0
+  valuation_conflict_scale: 1.0
+  severe_valuation_scale: 1.0
+  regime_benchmark: SPY
+  low_vol_percentile: 0.2
+  price_mismatch_tolerance: 0.02
+
+# extra user scenarios (Module 4 "custom"); the requirement grids and named scenarios are built in
+custom_scenarios:
+  - key: MEMORY_DOWNCYCLE
+    label: 存储周期下行
+    method: FACTOR
+    shocks: {SOX: -0.15}
+    overlays: {Memory: -0.10}
+  - key: RATES_UP_TECH_DOWN
+    label: 利率上行 + 科技回调
+    method: FACTOR
+    shocks: {US10Y: 50, NDX: -0.08}
+
+# MODEL portfolio for exploring the tools: target weights at a notional NAV, converted to
+# shares at the latest close when first valued. Kind MODEL - not a real account.
+model_portfolios:
+  - id: model-ai-tech
+    name: 示例模型组合 (AI / 科技)
+    kind: MODEL
+    base_currency: USD
+    nav: 1000000
+    weights: {MU: 0.08, NVDA: 0.10, AMD: 0.06, MRVL: 0.05, MSFT: 0.10, GOOGL: 0.08, AMZN: 0.08, PANW: 0.05, SPY: 0.15, XLU: 0.05}

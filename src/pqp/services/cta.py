@@ -393,6 +393,25 @@ class CtaService:
             "flags": b["flags"] + b["mtf"]["flags"],
         }
 
+    async def rows(
+        self, symbols: Sequence[str], equity: float = 1_000_000.0, refresh: bool = False
+    ) -> tuple[dict[str, dict[str, Any]], dict[str, str], list[str]]:
+        """Per-symbol signal rows for other modules (Phase 11 coordination): (rows, errors,
+        still collecting). The same `_row` the overview shows; nothing is recomputed."""
+        syms = [normalize_symbol(s, self.universe.aliases) for s in symbols]
+        got, pending = await self.bundles([s for s in dict.fromkeys(syms) if s], refresh)
+        rows: dict[str, dict[str, Any]] = {}
+        errors: dict[str, str] = {}
+        ready = {s: b for s, b in got.items() if "error" not in b}
+        for s, b in got.items():
+            if "error" in b:
+                errors[s] = f"{b['error']} ({b.get('detail')})"
+        computed = await asyncio.to_thread(
+            lambda: {s: self._row(b, equity) | {"config": {"version": VERSION}}
+                     for s, b in ready.items()})  # fmt: skip
+        rows.update(computed)
+        return rows, errors, pending
+
     async def overview(
         self,
         symbols: str | None = None,

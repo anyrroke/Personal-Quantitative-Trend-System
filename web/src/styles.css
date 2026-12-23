@@ -348,3 +348,31 @@ tr.selected td { background: var(--row-selected, #e8f0fe); }
 .cta-evidence { list-style: none; padding: 0; margin: 0; font-size: 13px; display: grid; gap: 2px; }
 .cta-corr td, .cta-corr th { text-align: center; font-size: 12px; padding: 3px 5px; }
 .cta-page h3 { font-size: 15px; margin: 14px 0 6px; }
+
+/* Phase 11 portfolio risk / strategy coordination */
+.pr-bar { display: inline-flex; align-items: center; gap: 6px; min-width: 160px; }
+.pr-bar-fill { display: inline-block; height: 8px; border-radius: 4px; max-width: 110px; min-width: 1px; }
+.pr-bar b { font-weight: normal; font-variant-numeric: tabular-nums; font-size: 12px; }
+.pr-pos { background: #2563eb; }
+.pr-neg { background: #dc2626; }
+.pr-warn { background: #ea580c; }
+.pr-bars { list-style: none; padding: 0; margin: 0 0 8px; display: grid; gap: 4px; }
+.pr-bars li { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: 8px; }
+.pr-chip { display: inline-block; padding: 0 6px; border-radius: 10px; font-size: 12px; border: 1px solid var(--border, #d0d7de); }
+.pr-chip.pos { color: #15803d; border-color: #86efac; }
+.pr-chip.neg { color: #b91c1c; border-color: #fca5a5; }
+.pr-chip.warn { color: #b45309; border-color: #fcd34d; }
+.pr-matrix { display: grid; gap: 6px; margin-bottom: 8px; }
+.pr-matrix-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pr-matrix-row > span { width: 90px; font-size: 12px; }
+.pr-cell { display: inline-flex; flex-direction: column; align-items: flex-start; min-width: 120px; padding: 4px 8px; border: 1px solid var(--border, #d0d7de); border-radius: 6px; color: var(--text, inherit); cursor: pointer; text-align: left; }
+.pr-cell small { font-size: 11px; }
+.pr-line svg { width: 100%; max-width: 900px; height: auto; border: 1px solid var(--border, #d0d7de); border-radius: 6px; }
+.pr-line .pr-axis { stroke: #9ca3af; stroke-dasharray: 3 3; }
+.pr-line .pr-path { stroke: #dc2626; }
+.pr-create { margin: 6px 0 10px; }
+.pr-create summary { cursor: pointer; color: var(--accent, #2563eb); }
+.pr-textarea { display: grid; gap: 4px; margin: 6px 0; }
+.pr-textarea textarea { width: 100%; max-width: 640px; font-family: ui-monospace, monospace; }
+.pr-page .small { font-size: 12px; }
+@media (max-width: 640px) { .pr-bars li { grid-template-columns: 90px 1fr; } .pr-cell { min-width: 100px; } }

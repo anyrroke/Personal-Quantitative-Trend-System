@@ -76,4 +76,6 @@ def test_lower_layers_do_not_import_portfolio() -> None:
     for path in (ROOT / "src" / "pqp").rglob("*.py"):
         if PKG in path.parents or services in path.parents:
             continue
-        assert not any(m.startswith("pqp.portfolio") for m in imports(path)), path
+        # exact package match: pqp.portfolio_risk (Phase 11) is a different package
+        assert not any(m == "pqp.portfolio" or m.startswith("pqp.portfolio.")
+                       for m in imports(path)), path  # fmt: skip
